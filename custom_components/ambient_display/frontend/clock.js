@@ -476,8 +476,8 @@ class AmbientDisplayClock extends HTMLElement {
       .screen[data-has-controls="true"]{padding-top:62px}
       .scrim{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:linear-gradient(to bottom,transparent 0px,rgba(0,0,0,var(--ambient-scrim,.76)) 58px,rgba(0,0,0,var(--ambient-scrim,.76)) 100%)}
       .sky{transition:none}
-      .foreground{background:none;border-radius:0;padding:0;margin:0;width:100%;height:100%;max-width:1260px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-      .primary{display:flex;flex-direction:column;align-items:center;gap:var(--primary-gap,10px);min-width:0}
+      .foreground{background:none;border-radius:0;padding:0;margin:0;width:100%;height:100%;max-width:1260px;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+      .primary{display:flex;flex-direction:column;align-items:center;gap:var(--primary-gap,10px);min-width:0;margin-block:auto;flex:none}
       .clock{font-size:var(--clock-size);line-height:1;font-weight:400;letter-spacing:-.055em;max-width:100%}
       .screen[data-clock="compact"] .clock{font-size:calc(var(--clock-size)*.8)}
       .date{order:-1;font-size:var(--label-size);line-height:1.25}
@@ -507,7 +507,7 @@ class AmbientDisplayClock extends HTMLElement {
       .screen[data-size="compact"] .metric:nth-child(n+3),.screen[data-size="portrait"] .metric:nth-child(n+3){display:none}
       .screen[data-layout="left"] .primary{align-items:flex-start}
       .screen[data-layout="right"] .primary{align-items:flex-end}
-      .screen[data-short="true"] .primary{gap:3px}.screen[data-short="true"] .glance{margin-top:3px;padding-top:4px}.screen[data-short="true"] .metric{gap:2px}
+      .screen[data-tight="true"] .primary{gap:3px}.screen[data-tight="true"] .glance{margin-top:3px;padding-top:4px}.screen[data-tight="true"] .celestial{margin-top:3px}.screen[data-tight="true"] .metric{gap:2px}.screen[data-short="true"] .primary{gap:3px}.screen[data-short="true"] .glance{margin-top:3px;padding-top:4px}.screen[data-short="true"] .metric{gap:2px}
       .screen[data-short="true"] .celestial{gap:10px;margin-top:0}
       .screen[data-short="true"] .moon-phase svg,.screen[data-short="true"] .sun-phase svg{width:24px;height:24px}
       .screen[data-short="true"] .alerts{max-height:36px}
@@ -573,15 +573,15 @@ class AmbientDisplayClock extends HTMLElement {
     const viewport=window.visualViewport?window.visualViewport.height:window.innerHeight;
     const height=Math.max(1,viewport-Math.max(0,rect.top));
     if(!width||!height)return;
-    const c=this._config||{},size=displayDensity(width,height,c.display_size),short=height<420;
-    const clock=Math.max(42,Math.min(width*(c.clock_format==="12h"?.15:.255),height*(short?.19:.31),size==="expanded"?340:220));
+    const c=this._config||{},size=displayDensity(width,height,c.display_size),short=height<420,tight=height<=520;
+    const clock=Math.max(42,Math.min(width*(c.clock_format==="12h"?.15:.255),height*(short?.19:tight?.25:.31),size==="expanded"?340:220));
     const style=this._screen.style;
     style.setProperty("--ambient-height",height+"px");style.setProperty("--clock-size",clock+"px");
     style.setProperty("--reading-size",Math.max(18,Math.min(38,width*.035,height*.065))+"px");
     style.setProperty("--label-size",Math.max(16,Math.min(24,width*.023,height*.047))+"px");
     style.setProperty("--primary-gap",Math.max(4,Math.min(16,height*.014))+"px");
     style.setProperty("--metric-gap",Math.max(4,Math.min(20,height*.022))+"px");
-    this._screen.dataset.size=size;this._screen.dataset.short=String(short);
+    this._screen.dataset.size=size;this._screen.dataset.short=String(short);this._screen.dataset.tight=String(tight);
   }
   _toggleDetails(){
     if(!this._screen.dataset)return;
