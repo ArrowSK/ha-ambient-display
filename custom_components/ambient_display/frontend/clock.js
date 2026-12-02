@@ -55,6 +55,7 @@ const QUALITY = Object.freeze({
   static:{fps:0, width:640, height:360, particles:24},
 });
 function clamp(n,lo,hi){return Math.max(lo,Math.min(hi,n));}
+function wrap(n,period){return ((n%period)+period)%period;}
 function mix(a,b,t){return a+(b-a)*t;}
 function mixColor(a,b,t){return a.map((v,i)=>Math.round(mix(v,b[i],t)));}
 function rgb(a){return "rgb("+a.join(",")+")";}
@@ -95,12 +96,15 @@ class AtmosphericRenderer {
   constructor(canvas, host) {
     this.canvas=canvas;
     this.host=host;
-    this.ctx=canvas&&typeof canvas.getContext==="function"?canvas.getContext("2d"):null;
+    this.ctx=null;
+    try {if(canvas&&typeof canvas.getContext==="function")this.ctx=canvas.getContext("2d");} catch(error) { /* CSS fallback */ }
+    this.epoch=Date.now();
     this.scene=null;
     this.palette=null;
     this.mode="auto";
     this.level="high";
     this.timer=null;
+    this.dueAt=null;
     this.active=false;
     this.slow=0;
     this._resize=()=>this.resize();
@@ -150,7 +154,7 @@ class AtmosphericRenderer {
     }
   }
   visible(){return this.active&&(typeof document==="undefined"||!document.hidden);}
-  cancel(){if(this.timer!==null){clearTimeout(this.timer);this.timer=null;}}
+  cancel(){if(this.timer!==null){clearTimeout(this.timer);this.timer=null;}this.dueAt=null;}
   resize() {
     if(!this.ctx||!this.active)return;
     const q=QUALITY[this.effectiveQuality()];
@@ -195,6 +199,8 @@ class AtmosphericRenderer {
     this.timer=null;
     if(!this.visible()||!this.scene)return;
     const started=Date.now();
+    const lateness=this.dueAt===null?0:Math.max(0,started-this.dueAt);
+    this.dueAt=null;
     try {this.draw(started);} catch(error) {
       // Canvas failures degrade to the existing CSS sky; never break the clock.
       this.ctx=null;
@@ -205,20 +211,23 @@ class AtmosphericRenderer {
     let q=QUALITY[this.effectiveQuality()];
     const elapsed=Date.now()-started;
     if(this.mode==="auto"&&q.fps>0){
-      this.slow=elapsed>1000/q.fps*.8?this.slow+1:Math.max(0,this.slow-1);
+      this.slow=elapsed+lateness>1000/q.fps*.8?this.slow+1:Math.max(0,this.slow-1);
       if(this.slow>=8){
         this.level=this.level==="high"?"low":"static";this.slow=0;
         this.resize();return;
       }
     }
     q=QUALITY[this.effectiveQuality()];
-    if(q.fps&&this.moving(Date.now())&&this.visible())
-      this.timer=setTimeout(()=>this.frame(),Math.max(4,1000/q.fps-elapsed));
+    if(q.fps&&this.moving(Date.now())&&this.visible()){
+      const delay=Math.max(4,1000/q.fps-elapsed);
+      this.dueAt=Date.now()+delay;
+      this.timer=setTimeout(()=>this.frame(),delay);
+    }
   }
   draw(now) {
     const x=this.ctx,W=this.canvas.width,H=this.canvas.height,s=this.scene;
     const spec=sceneSpec(s.condition),quality=this.effectiveQuality(),q=QUALITY[quality];
-    const t=quality==="static"?0:now/1000;
+    const t=quality==="static"?0:Math.max(0,now-this.epoch)/1000;
     const palette=this.paletteAt(now);
     const grad=x.createLinearGradient(0,0,0,H);
     grad.addColorStop(0,rgb(palette[0]));grad.addColorStop(1,rgb(palette[1]));
@@ -241,9 +250,16 @@ class AtmosphericRenderer {
       const side=waxing?1:-1;
       x.globalAlpha=1-spec.cloud*.65;x.fillStyle="#dce8f2";
       // Symbolic phase illumination, not a measured orientation or exact fraction.
-      x.beginPath();x.moveTo(cx,cy-r);
-      x.arc(cx,cy,r,-Math.PI/2,Math.PI/2,!waxing);
-      x.quadraticCurveTo(cx+side*r*(1-2*fraction)*2,cy,cx,cy-r);x.closePath();x.fill();x.globalAlpha=1;
+      x.beginPath();
+      if(s.phase==="full_moon")x.arc(cx,cy,r,0,Math.PI*2);
+      else {
+        x.moveTo(cx,cy-r);
+        x.arc(cx,cy,r,-Math.PI/2,Math.PI/2,!waxing);
+        const terminator=side*(1-2*fraction);
+        if(terminator===0)x.lineTo(cx,cy-r);
+        else x.ellipse(cx,cy,Math.abs(terminator)*r,r,0,Math.PI/2,3*Math.PI/2,terminator>0);
+      }
+      x.closePath();x.fill();x.globalAlpha=1;
     }
     if(spec.cloud>0){
       x.fillStyle=night?"#8593a9":"#c4d2de";x.globalAlpha=.19+spec.cloud*.34;
@@ -271,7 +287,7 @@ class AtmosphericRenderer {
       for(let i=0;i<count;i++){
         const p=this.seeds[i],kind=spec.kind==="sleet"?(i%2?"rain":"snow"):spec.kind;
         const speed=kind==="snow"?.06:kind==="wind"?.08:kind==="hail"?.42:.58;
-        const yy=((p.y+t*speed*p.s)%1)*H,xx=((p.x+t*(kind==="wind"?.22:kind==="rain"?-.035:.012)+10000000)%1)*W;
+        const yy=wrap(p.y+t*speed*p.s,1)*H,xx=wrap(p.x+t*(kind==="wind"?.22:kind==="rain"?-.035:.012),1)*W;
         x.beginPath();
         if(kind==="rain"||kind==="wind"){
           x.strokeStyle=kind==="rain"?"rgba(191,218,237,.44)":"rgba(220,233,238,.35)";

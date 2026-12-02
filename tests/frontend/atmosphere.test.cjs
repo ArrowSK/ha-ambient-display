@@ -91,3 +91,34 @@ test("solar palette transitions settle and stop for clear skies",()=>{
   e.advance(2000);const [id,t]=[...e.timers.entries()][0];e.timers.delete(id);t.fn();
   assert.equal(e.timers.size,0);r.disconnect();
 });
+
+test("long-running rain retains particles within the canvas",()=>{
+  const e=environment(),r=new e.api.AtmosphericRenderer(e.canvas,e.host);
+  r.setScene(scene("rainy"));r.connect();
+  e.advance(60*60*24*365*1000);
+  e.calls.length=0;
+  r.draw(1700000000000+60*60*24*365*1000);
+  const moves=e.calls.filter(c=>c[0]==="moveTo").slice(2);
+  assert.ok(moves.length>0);
+  assert.ok(moves.every(c=>c[1]>=0&&c[1]<=e.canvas.width&&c[2]>=0&&c[2]<=e.canvas.height));
+  r.disconnect();
+});
+test("automatic mode steps down on persistent late frames and eventually stops",()=>{
+  const e=environment(),r=new e.api.AtmosphericRenderer(e.canvas,e.host);
+  r.setScene(scene("rainy"));r.connect();
+  for(let i=0;i<8;i++){
+    const [id,t]=[...e.timers.entries()][0];e.timers.delete(id);e.advance(250);t.fn();
+  }
+  assert.equal(r.effectiveQuality(),"low");
+  for(let i=0;i<8;i++){
+    const [id,t]=[...e.timers.entries()][0];e.timers.delete(id);e.advance(250);t.fn();
+  }
+  assert.equal(r.effectiveQuality(),"static");assert.equal(e.timers.size,0);
+  r.disconnect();
+});
+test("unavailable Canvas leaves a safe inactive renderer",()=>{
+  const e=environment();
+  const r=new e.api.AtmosphericRenderer({getContext(){throw Error("unsupported");}},e.host);
+  r.setScene(scene("rainy"));r.connect();
+  assert.equal(r.active,false);assert.equal(e.timers.size,0);
+});

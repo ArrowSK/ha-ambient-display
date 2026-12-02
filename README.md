@@ -23,7 +23,7 @@ Optional Open-Meteo / CAMS modelled European AQI and PM concentrations are avail
 ## Atmospheric backgrounds
 The bundled Canvas renderer supports all native HA weather conditions. Solar elevation controls day/twilight/night palette; valid elevation and azimuth place Sun and Moon in a symbolic panoramic sky (N/E/S/W from left to right). Moon illumination is an approximation based on phase, not measured orientation. Missing position data never invents a celestial location. Unknown weather is neutral; exceptional weather does not imply a specific hazard. Room lux still adjusts only the background layer.
 
-Choose Automatic (up to 30 FPS, downgrades after sustained slow rendering), Low (up to 15 FPS), or Static (no animation). The renderer respects device reduced-motion preference, stops when hidden/disconnected, and idle clear skies do not need continuous drawing. These are caps, not measured frame rates. No extra asset downloads or server rendering.
+Choose Automatic (up to 30 FPS, downgrades after sustained slow rendering or late frame delivery), Low (up to 15 FPS), or Static (no animation). The renderer respects device reduced-motion preference, stops when hidden/disconnected, and idle clear skies do not need continuous drawing. These are caps, not measured frame rates. No extra asset downloads or server rendering.
 
 ## Limitations
 - Only manual idle-device casting, not a permanent ambient replacement. Native Cast dispatch success does not prove that the receiver rendered.
