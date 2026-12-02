@@ -66,3 +66,12 @@
 - [x] v0.6.0 expanded CI passed (d35506a, 52 tests plus browser smoke; run 46926859523).
 - [ ] Running-HA setup, action selector, recorder/privacy behavior and live display validation.
 - [ ] Feature-complete physical qualification and inherited release gates.
+
+## v0.7.0 checkpoint (stacked on unreleased v0.6.0)
+- [x] Review ownership, timer generation, message action registration and frontend data paths.
+- [x] Correct pre-existing resource ownership and stale timer defects; add aggregate diagnostics and disconnected control protection.
+- [x] Add selected-state update filtering, asset budget and lifecycle regressions.
+- [x] v0.7.0 code CI passed (9cff467, 61 tests plus browser smoke; run 46928458001); custom JS 11,173 gzip bytes.
+- [ ] Independent security review and full running-HA authorization/lifecycle verification.
+- [ ] Actual Pi CPU/RAM, physical frame rate, recovery latency and soak benchmarks.
+- [ ] Resolve high/critical findings and all inherited gates before stable release.

@@ -122,3 +122,13 @@ test("unavailable Canvas leaves a safe inactive renderer",()=>{
   r.setScene(scene("rainy"));r.connect();
   assert.equal(r.active,false);assert.equal(e.timers.size,0);
 });
+
+test("100 connect/disconnect cycles leave no renderer timers or listeners",()=>{
+  const e=environment(),r=new e.api.AtmosphericRenderer(e.canvas,e.host);
+  r.setScene(scene("rainy"));
+  for(let i=0;i<100;i++){
+    r.connect();assert.equal(e.timers.size,1);
+    r.disconnect();assert.equal(e.timers.size,0);
+    assert.equal(e.listeners.size,0);assert.equal(e.mediaListeners.size,0);
+  }
+});

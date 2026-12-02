@@ -90,3 +90,18 @@ class RuntimeSmokeTests(unittest.IsolatedAsyncioTestCase):
             result=discovery.displays(hass)
             self.assertEqual(set(result),{"display"})
             self.assertEqual(result["display"][0],"media_player.display")
+
+    async def test_preexisting_resource_is_not_removed(self):
+        resources = FakeResources()
+        resources.items = [{"id":"user-resource","url":RESOURCE_URL,"type":"module"}]
+        data = SimpleNamespace(dashboards={},resources=resources)
+        hass = SimpleNamespace(data={dashboard.LOVELACE_DATA:data},config=SimpleNamespace(time_zone="UTC"))
+        with patch.object(dashboard,"ResourceStorageCollection",FakeResources), \
+             patch.object(dashboard.frontend,"async_panel_exists",return_value=False), \
+             patch.object(dashboard.frontend,"async_register_built_in_panel"), \
+             patch.object(dashboard.frontend,"async_remove_panel"):
+            item, owned = await dashboard.register_dashboard(hass,{})
+            self.assertIsNone(owned)
+            await dashboard.unregister_dashboard(hass,item,owned)
+            self.assertEqual(resources.items,[{"id":"user-resource","url":RESOURCE_URL,"type":"module"}])
+            self.assertEqual(data.dashboards,{})

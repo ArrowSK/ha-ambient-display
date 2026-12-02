@@ -15,3 +15,5 @@ v0.2.0: environmental engine and modelled provider are development-only until li
 v0.4.0 session behavior remains unverified on physical devices; native Cast reports app identity but not dashboard ownership or all voice/timer activity. No zero-interruption claim until observed testing.
 
 v0.5.0: independent profile views and browser controls require actual native Cast touch and frontend service-call support. Physical receiver interaction remains unverified.
+
+v0.7.0: hardening tested against target HA API in CI; full HA instance and physical Cast compatibility remain pending.

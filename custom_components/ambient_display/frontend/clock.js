@@ -354,6 +354,27 @@ function activeMessage(states,config,now=Date.now()) {
   if(!Number.isFinite(end)||end<=now||end-now>300000)return null;
   return {text:a.message.slice(0,160),level:["info","warning","urgent"].includes(a.level)?a.level:"info",end};
 }
+const RELEVANT_KEYS=["weather","illuminance","aqi","pm25","pm10","sun","moon","moon_elevation","moon_azimuth","modelled_entity","message_entity"];
+const RELEVANT_ATTRS=["temperature","temperature_unit","humidity","wind_speed","wind_speed_unit","elevation","azimuth","unit_of_measurement","friendly_name","observed_at","pm25_ug_m3","pm10_ug_m3","message","level","expires_at"];
+function relevantEntities(config) {
+  const values=RELEVANT_KEYS.map(k=>config[k]).concat(
+    readWidgetEntities(config.widgets,/^(sensor|binary_sensor)\.[a-z0-9_]+$/,6),
+    readWidgetEntities(config.warning_entities,/^binary_sensor\.[a-z0-9_]+$/,3),
+    Array.isArray(config.controls)?config.controls.filter(controlDomain).slice(0,4):[]);
+  return Array.from(new Set(values.filter(v=>typeof v==="string")));
+}
+function stateFingerprint(hass, ids) {
+  const values=[hass.connected!==false,(((hass.config||{}).unit_system||{}).temperature)||""];
+  const states=hass.states||{};
+  for(const id of ids){
+    const s=states[id],a=s&&s.attributes||{};
+    values.push(s?s.state:null,s?s.last_reported:null,s?s.last_updated:null);
+    for(const k of RELEVANT_ATTRS) {
+      const v=a[k];values.push(typeof v==="string"||typeof v==="number"||typeof v==="boolean"?v:null);
+    }
+  }
+  return JSON.stringify(values);
+}
 class AmbientDisplayClock extends HTMLElement {
   constructor() {
     super();
@@ -412,17 +433,20 @@ class AmbientDisplayClock extends HTMLElement {
   }
   setConfig(config) {
     this._config=config;
+    this._relevant=relevantEntities(config);
+    this._fingerprint=null;
     this._applyProfile();
     this._buildControls();
     this._renderer.setMode(config.animation_quality);
     this._tick();
-    if(this._hass) this._update();
   }
   set hass(hass) {
     this._hass=hass;
-    this._update();
     const key=this._formatKey();
-    if(key!==this._lastFormatKey) this._tick();
+    if(key!==this._lastFormatKey){this._tick();return;}
+    if(!this._config)return;
+    const fingerprint=stateFingerprint(hass,this._relevant);
+    if(fingerprint!==this._fingerprint||this._service!==hass.callService)this._update();
   }
   connectedCallback() { this._renderer.connect(); this._tick(); }
   disconnectedCallback() { clearTimeout(this._timer); this._renderer.disconnect(); this._clearPending(); clearTimeout(this._messageTimer); this._messageTimer=null; }
@@ -447,12 +471,14 @@ class AmbientDisplayClock extends HTMLElement {
   }
   _update() {
     if(!this._config || !this._hass) return;
-    const states=this._hass.states;
+    this._fingerprint=stateFingerprint(this._hass,this._relevant);
+    this._service=this._hass.callService;
+    const states=this._hass.states||{};
     const w=states[this._config.weather];
     let weather="";
     if(usable(w, 6)) {
-      const t=w.attributes.temperature;
-      const unit=w.attributes.temperature_unit || (((this._hass.config||{}).unit_system||{}).temperature) || "";
+      const t=(w.attributes||{}).temperature;
+      const unit=(w.attributes||{}).temperature_unit || (((this._hass.config||{}).unit_system||{}).temperature) || "";
       const condition=w.state.replace(/-/g," ");
       weather=(typeof t==="number" && Number.isFinite(t) ? t+(unit?" "+unit:"")+" · " : "")+condition;
     }
@@ -515,14 +541,14 @@ class AmbientDisplayClock extends HTMLElement {
     }
     const w=states[c.weather];
     if(usable(w,6)) {
-      const h=numeric(w.attributes.humidity);
+      const h=numeric((w.attributes||{}).humidity);
       if(h!==null && h>=0 && h<=100) air.push("Humidity "+rounded(h)+"%");
-      const wind=numeric(w.attributes.wind_speed), unit=w.attributes.wind_speed_unit;
+      const wind=numeric((w.attributes||{}).wind_speed), unit=(w.attributes||{}).wind_speed_unit;
       if(wind!==null && wind>=0 && unit) air.push("Wind "+rounded(wind)+" "+unit);
     }
     const sun=states[c.sun];
     if(usable(sun,1)) {
-      const e=angle(sun.attributes.elevation,-90,90), az=angle(sun.attributes.azimuth,0,360);
+      const e=angle((sun.attributes||{}).elevation,-90,90), az=angle((sun.attributes||{}).azimuth,0,360);
       if(e!==null) sky.push("Sun "+rounded(e)+"° elevation"+(az!==null?", "+rounded(az)+"° azimuth":""));
     }
     const moon=states[c.moon];
@@ -549,6 +575,7 @@ class AmbientDisplayClock extends HTMLElement {
   _clearPending() {
     for(const item of this._pending.values())clearTimeout(item.timer);
     this._pending.clear();
+    if(this._controlStatus)this._controlStatus.textContent="";
   }
   _buildControls() {
     this._clearPending();
@@ -583,13 +610,13 @@ class AmbientDisplayClock extends HTMLElement {
       button.title=name+" · "+(valid?state.state:"unavailable");
       button.setAttribute("aria-label",button.title);
       button.setAttribute("aria-pressed",valid&&state.state==="on"?"true":"false");
-      button.disabled=!valid||this._pending.has(entity)||typeof this._hass.callService!=="function";
+      button.disabled=!valid||this._pending.has(entity)||!this._hass||this._hass.connected===false||typeof this._hass.callService!=="function";
     }
   }
   async _operateControl(entity) {
     const button=this._buttons.get(entity),domain=controlDomain(entity);
     const hass=this._hass,state=hass&&hass.states[entity];
-    if(!this.isConnected||!button||button.disabled||!domain||!state||!["on","off"].includes(state.state)||this._pending.has(entity))return;
+    if(!this.isConnected||!hass||hass.connected===false||typeof hass.callService!=="function"||!button||button.disabled||!domain||!state||!["on","off"].includes(state.state)||this._pending.has(entity))return;
     const target=state.state==="on"?"off":"on";
     const pending={target,sent:false,timer:null};
     this._pending.set(entity,pending);

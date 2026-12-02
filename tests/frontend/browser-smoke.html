@@ -84,6 +84,10 @@
     controlState.states["sensor.message"].attributes.expires_at="2000-01-01T00:00:00Z";
     controlState.states["binary_sensor.storm"].state="off";card.hass=controlState;
     check(root.querySelector(".message-line").textContent===""&&root.querySelector(".warning-line").textContent==="","expired message and cleared warning");
+    controlState.connected=false;card.hass=controlState;
+    check(root.querySelector(".control").disabled,"disconnected HA disables controls");
+    controlState.connected=true;card.hass=controlState;
+    check(!root.querySelector(".control").disabled,"connected HA restores controls");
     card.remove();
     check(card._pending.size===0,"pending controls cleaned up");
     check(card._renderer.timer===null&&!card._renderer.active,"disconnection cleanup");

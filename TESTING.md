@@ -26,3 +26,5 @@ Check initial setup and options flow for two devices; clearing room sensors, inh
 
 ## v0.6.0
 Check widget selection, limits, units, unavailable/stale values and explicit binary warning on/off/unknown. Enable messages on one profile only, verify show/clear service schema, non-admin denial, wrong/disabled target rejection, replacement, expiry, reload and removal. Confirm plain text, no arbitrary action forwarding, no wake or Cast dispatch, and that other profile does not show message. Verify HA recorder exclusion of message attributes and privacy caveats; do not use confidential test messages. Test 800×480 with maximum widgets and warning/message content and measure on physical displays.
+
+v0.7.0: confirm borrowed resource survives unload, old timer cannot clear new timer, actions cannot replace an existing service, native admin wrapper denies non-admin, diagnostics contain no personal identifiers or content, disconnected touch controls are disabled, unrelated state updates do not rebuild, and 100 renderer reconnect cycles release timers/listeners. Run physical benchmark protocol in BENCHMARKS.md; CI is not evidence of hardware resource consumption.

@@ -14,3 +14,5 @@ v0.4.0: explicit automatic opt-in, 20-second idle dwell, bounded retry, per-disp
 v0.5.0: UI-only per-display presentation, stable dedicated view routing, room-specific illumination, clock styles, layouts, widget toggles, configurable darkness and up to four explicitly enabled state-aware corner controls. No arbitrary services or new auth endpoints; profile preview is live, not a sandbox.
 
 v0.6.0: up to six read-only widgets, three explicit warning binary sensors, opt-in temporary messages and admin-only targeted show/clear actions, bounded lifetimes and no wake, arbitrary service forwarding or new mandatory dependencies.
+
+v0.7.0: preserve external resources, fail safely on action collision, correct stale timer generations, disconnect-safe controls, aggregate diagnostics, compressed frontend budget, source review and physical qualification before stable release.
