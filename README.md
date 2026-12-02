@@ -4,7 +4,7 @@
 <h1 align="center">Ambient Display</h1>
 <p align="center"><strong>Weather-aware ambient screens for Home Assistant</strong></p>
 <p align="center">
-  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/17"><img alt="Release candidate" src="https://img.shields.io/badge/development-v0.9.2%20release%20candidate-orange"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/20"><img alt="Release candidate" src="https://img.shields.io/badge/development-v0.9.3%20release%20candidate-orange"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Amain"><img alt="Main branch CI" src="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3b82a0"></a>
   <a href="https://hacs.xyz/"><img alt="Marketplace custom integration" src="https://img.shields.io/badge/Marketplace-custom%20integration-41BDF5"></a>
@@ -19,11 +19,11 @@
 *Illustrative design concept with simulated readings, not a screenshot or claim of device compatibility.*
 
 > [!IMPORTANT]
-> Active development; no published release or verified physical-device compatibility yet. The default branch contains the installable v0.9.0 candidate for controlled testing, not a stable release. Back up HA and initially disable automatic casting, messages and touch controls.
+> Active development; no published release or verified physical-device compatibility yet. The default branch contains the installable v0.9.3 candidate for controlled testing, not a stable release. Back up HA and initially disable automatic casting, messages and touch controls.
 
 A lightweight, Google Cast-powered ambient clock with optional weather and room-light-aware background darkness.
 
-**Status: v0.9.2 release candidate. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
+**Status: v0.9.3 release candidate. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
 
 ## Release qualification
 Runtime/package revision `3348b70` passed [all five CI jobs](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389872) and [both official distribution checks](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389895), 71 automated unit/adapter tests (17 Python, 22 JS, 32 HA API), 384 responsive browser cases and the isolated Core 2026.8.1 lifecycle. [Candidate archive + checksum](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389872/artifacts/15635704029), expires 2 March 2027. Later test-only commit `b0b9e8f` also passed live HA, browser and distribution checks; its HA adapter job encountered a GHCR image download EOF before tests and was retried. The distributable code is unchanged by that test-only commit. Test harness emits a temporary-directory cleanup warning, not an integration runtime failure. Physical device compatibility, actual prior-version upgrade/rollback, options-flow qualification, independent audit and hardware benchmarks remain pending.
@@ -31,14 +31,14 @@ Runtime/package revision `3348b70` passed [all five CI jobs](https://github.com/
 See [release checklist](docs/RELEASE_CHECKLIST.md). All development history is consolidated into this candidate, with the public landing page history retained. The default branch is available for custom-link installation to enable physical qualification. No stable release or catalog submission until required checks pass.
 
 ## Accessible typography
-Each display offers four local font stacks and six contrast-protected text colours. Normal text is designed for at least 7:1 contrast, using an 82% black scrim behind foreground content. Against a worst-case white scene, the approved palette measures 10.62–13.58:1. The clock and weather retain priority; secondary details scroll instead of shrinking. Warning/message colours remain independent. Tested at four browser viewport sizes; actual physical legibility, native receiver compatibility and full WCAG conformance are not yet established.
+Each display offers four local font stacks and six contrast-protected text colours. Normal text is designed for at least 7:1 contrast, using an adaptive black scrim that caps the scene behind text to RGB 63 or darker. The minimum approved palette contrast is above 7:1, including the amber colour at 8.235:1. The clock and weather retain priority; secondary details scroll instead of shrinking. Warning/message colours remain independent. Tested at four browser viewport sizes; actual physical legibility, native receiver compatibility and full WCAG conformance are not yet established.
 
 ## Languages
 English · Magyar · Русский · Українська. The setup flow follows Home Assistant's language; each screen can follow HA or select its own language. Entity names, sensor values and automation message text are retained as supplied. See [beta installation](docs/BETA.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [language quick starts](docs/LANGUAGES.md).
 
 ## Installation
 
-The v0.9.2 release candidate package is built by [GitHub Actions](https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Amain) after software qualification. The prior v0.8.0 package remains available for rollback. GitHub Actions artifacts expire; this is not a permanent published release. Follow the controlled beta guide on an isolated HA instance.
+The v0.9.3 release candidate package is built by [GitHub Actions](https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Amain) after software qualification. The prior v0.8.0 package remains available for rollback. GitHub Actions artifacts expire; this is not a permanent published release. Follow the controlled beta guide on an isolated HA instance.
 
 1. Back up Home Assistant. Use a test instance if possible. Target Core 2026.8 or newer; the first compatibility target is 2026.8.1.
 2. On HA 2026.11 or newer, open Settings → Marketplace → Add from a GitHub link, enter `https://github.com/ArrowSK/ha-ambient-display`, and select **Integration** (not Dashboard). Add and install the `main` candidate. On older HA versions use HACS custom repositories, category Integration. Follow any restart prompt. This is an RC test installation, not a stable release.
@@ -118,3 +118,5 @@ v0.9.2 UI candidate (`588f75b`): all seven CI jobs passed, 74 distinct unit/adap
 
 ## v0.9.3 visual correction candidate
 Wider metric columns, adaptive contrast scrim with no duplicate dimming at low lux, explicit AQI scale and visible missing-Moon indication. CI renders real component screenshots at desktop, 1024×600 and 800×480 with synthetic data; physical appearance still requires review.
+
+v0.9.3 runtime revision `6dc5162`: [all seven CI jobs passed](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46993922914), including 17 Python, 24 JS and 34 HA adapter tests on each Core target (75 distinct tests), 384 responsive cases, isolated HA lifecycle and packaging. Six actual [rendered Chrome screenshots](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46993922914/artifacts/15665258000) were inspected with synthetic day/night data at 1472×1048, 1024×600 and 800×480. [Candidate archive](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46993922914/artifacts/15667056215). Foreground worst-case contrast for amber is 8.235:1. Actual Cast receiver and user-side visual acceptance remain pending. A missing phase is shown as no data, not an invented lunar phase.
