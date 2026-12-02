@@ -306,6 +306,25 @@ class AtmosphericRenderer {
   }
 }
 
+
+const CONTROL_ICONS = Object.freeze({
+  light:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M8 15c0-2-3-3-3-7a7 7 0 0 1 14 0c0 4-3 5-3 7l-1 1H9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  fan:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 9c-6-4-1-10 3-7 3 2 0 6-1 7m1 4c7-2 9 5 5 7-4 2-6-3-7-5m-4-1c-1 7-8 5-8 1 0-4 5-4 8-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  switch:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M6 5a9 9 0 1 0 12 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+});
+function controlDomain(entity) {
+  if(typeof entity!=="string"||!/^(light|fan|switch|input_boolean)\.[a-z0-9_]+$/.test(entity))return null;
+  return entity.split(".")[0];
+}
+function backgroundOpacity(lux, config) {
+  const valid=(v,d,min,max)=>typeof v==="number"&&Number.isFinite(v)?clamp(v,min,max):d;
+  const min=valid(config.min_darkness,3,0,100)/100;
+  const max=Math.max(min,valid(config.max_darkness,100,0,100)/100);
+  const full=valid(config.full_lux,500,1,10000);
+  if(!Number.isFinite(lux))return min+(max-min)*(.45-.03)/.97;
+  return min+(max-min)*Math.min(1,Math.log1p(Math.max(0,lux))/Math.log1p(full));
+}
+
 class AmbientDisplayClock extends HTMLElement {
   constructor() {
     super();
@@ -320,8 +339,25 @@ class AmbientDisplayClock extends HTMLElement {
       .date,.weather{font-size:3vw;font-size:clamp(18px,3vw,34px);line-height:1.55;text-shadow:0 2px 8px #000}
       .environment,.astronomy,.attribution{font-size:clamp(12px,1.8vw,22px);line-height:1.55;max-width:90vw;margin:auto;text-shadow:0 2px 8px #000}
       .attribution{font-size:clamp(10px,1.1vw,14px)}
+      .foreground{max-width:90%;box-sizing:border-box}
+      .screen[data-layout="left"]{justify-content:flex-start;text-align:left;padding-left:6%}
+      .screen[data-layout="right"]{justify-content:flex-end;text-align:right;padding-right:6%}
+      .screen[data-layout="left"] .environment,.screen[data-layout="right"] .environment,.screen[data-layout="left"] .astronomy,.screen[data-layout="right"] .astronomy{margin:0}
+      .screen[data-clock="bold"] .clock{font-weight:650;letter-spacing:-.04em}
+      .screen[data-clock="compact"] .clock{font-size:clamp(48px,12vw,150px);font-weight:400}
+      .controls{position:absolute;z-index:3;top:12px;left:12px;display:flex;gap:8px;max-width:calc(100% - 24px)}
+      .controls[data-corner="right"]{left:auto;right:12px}
+      .control{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(9,18,30,.82);color:#e6edf7;padding:10px;cursor:pointer;touch-action:manipulation;box-sizing:border-box}
+      .control svg{width:26px;height:26px;pointer-events:none}
+      .control[aria-pressed="true"]{color:#ffdc81;background:#41351e;border-color:#ffdc81}
+      .control:disabled{opacity:.42;cursor:default}
+      .control:focus-visible{outline:2px solid #fff;outline-offset:3px}
+      .control-status{position:absolute;z-index:3;top:68px;left:12px;max-width:80%;background:#172335;color:#fff;border-radius:6px;padding:4px 8px;font-size:13px}
+      .control-status:empty{display:none}
+      [hidden]{display:none!important}
+      @media(max-height:500px){.clock{font-size:clamp(56px,16vw,180px)}.foreground{margin-top:42px}.controls{top:8px;left:8px}.control{width:44px;height:44px;padding:8px}}
       @media(prefers-reduced-motion:reduce){.sky{transition:none}}
-    </style><main class="screen"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="foreground"><div class="clock"></div><div class="date"></div><div class="weather"></div><div class="environment"></div><div class="astronomy"></div><div class="attribution"></div></div></main>`;
+    </style><main class="screen"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="foreground"><div class="clock"></div><div class="date"></div><div class="weather"></div><div class="environment"></div><div class="astronomy"></div><div class="attribution"></div></div><div class="controls" role="group" aria-label="Room controls"></div><div class="control-status" role="status" aria-live="polite"></div></main>`;
     this._clock=this.shadowRoot.querySelector(".clock");
     this._date=this.shadowRoot.querySelector(".date");
     this._weather=this.shadowRoot.querySelector(".weather");
@@ -329,10 +365,17 @@ class AmbientDisplayClock extends HTMLElement {
     this._environment=this.shadowRoot.querySelector(".environment");
     this._astronomy=this.shadowRoot.querySelector(".astronomy");
     this._attribution=this.shadowRoot.querySelector(".attribution");
+    this._screen=this.shadowRoot.querySelector(".screen");
+    this._controls=this.shadowRoot.querySelector(".controls");
+    this._controlStatus=this.shadowRoot.querySelector(".control-status");
+    this._buttons=new Map();
+    this._pending=new Map();
     this._renderer=new AtmosphericRenderer(this.shadowRoot.querySelector("canvas"),this.shadowRoot.querySelector(".screen"));
   }
   setConfig(config) {
     this._config=config;
+    this._applyProfile();
+    this._buildControls();
     this._renderer.setMode(config.animation_quality);
     this._tick();
     if(this._hass) this._update();
@@ -344,10 +387,10 @@ class AmbientDisplayClock extends HTMLElement {
     if(key!==this._lastFormatKey) this._tick();
   }
   connectedCallback() { this._renderer.connect(); this._tick(); }
-  disconnectedCallback() { clearTimeout(this._timer); this._renderer.disconnect(); }
+  disconnectedCallback() { clearTimeout(this._timer); this._renderer.disconnect(); this._clearPending(); }
   _formatKey() {
     const hass=this._hass||{}, config=this._config||{};
-    return (hass.language||navigator.language)+"|"+(config.time_zone||(hass.config||{}).time_zone||"");
+    return (hass.language||navigator.language)+"|"+(config.time_zone||(hass.config||{}).time_zone||"")+"|"+(config.clock_format==="12h"?"12h":"24h");
   }
   _tick() {
     clearTimeout(this._timer);
@@ -355,7 +398,7 @@ class AmbientDisplayClock extends HTMLElement {
     const key=this._formatKey();
     if(key!==this._lastFormatKey || !this._timeFormat) {
       const parts=key.split("|"), options=parts[1]?{timeZone:parts[1]}:{};
-      this._timeFormat=new Intl.DateTimeFormat(parts[0],Object.assign({},options,{hour:"2-digit",minute:"2-digit",hourCycle:"h23"}));
+      this._timeFormat=new Intl.DateTimeFormat(parts[0],Object.assign({},options,{hour:"2-digit",minute:"2-digit",hourCycle:parts[2]==="12h"?"h12":"h23"}));
       this._dateFormat=new Intl.DateTimeFormat(parts[0],Object.assign({},options,{weekday:"long",month:"long",day:"numeric"}));
       this._lastFormatKey=key;
     }
@@ -380,9 +423,10 @@ class AmbientDisplayClock extends HTMLElement {
     this._renderer.setScene(sceneFromStates(states,this._config));
     const l=states[this._config.illuminance];
     const lux=l && l.state.trim()!=="" ? Number(l.state) : NaN;
-    const intensity=Number.isFinite(lux) ? .03+.97*Math.min(1,Math.log1p(Math.max(0,lux))/Math.log1p(500)) : .45;
+    const intensity=backgroundOpacity(lux,this._config);
     const opacity=String(Math.round(intensity*1000)/1000);
     if(this._sky.style.opacity!==opacity) this._sky.style.opacity=opacity;
+    this._updateControls();
   }
   _updateEnvironment(states) {
     const c=this._config;
@@ -437,6 +481,83 @@ class AmbientDisplayClock extends HTMLElement {
     setText(this._environment,air.join(" · "));
     setText(this._astronomy,sky.join(" · "));
     setText(this._attribution,attribution);
+  }
+  _applyProfile() {
+    const c=this._config;
+    if(this._screen.dataset){
+      this._screen.dataset.layout=["left","right"].includes(c.layout)?c.layout:"center";
+      this._screen.dataset.clock=["bold","compact"].includes(c.clock_style)?c.clock_style:"classic";
+    }
+    for(const [key,element] of [["show_date",this._date],["show_weather",this._weather],["show_environment",this._environment],["show_astronomy",this._astronomy],["show_environment",this._attribution]])
+      element.hidden=c[key]===false;
+  }
+  _clearPending() {
+    for(const item of this._pending.values())clearTimeout(item.timer);
+    this._pending.clear();
+  }
+  _buildControls() {
+    this._clearPending();
+    this._buttons.clear();
+    if(!this._controls||typeof document==="undefined"||!this._controls.appendChild)return;
+    this._controls.textContent="";
+    this._controlStatus.textContent="";
+    this._controls.dataset.corner=this._config.controls_corner==="right"?"right":"left";
+    // The backend only supplies controls for explicitly enabled profiles.
+    const entities=Array.isArray(this._config.controls)?Array.from(new Set(this._config.controls.filter(controlDomain))).slice(0,4):[];
+    for(const entity of entities){
+      const domain=controlDomain(entity),button=document.createElement("button");
+      button.type="button";button.className="control";button.disabled=true;
+      button.innerHTML=CONTROL_ICONS[domain==="input_boolean"?"switch":domain];
+      button.setAttribute("aria-label",entity);
+      button.setAttribute("aria-pressed","false");
+      button.addEventListener("click",()=>this._operateControl(entity));
+      this._controls.appendChild(button);this._buttons.set(entity,button);
+    }
+    this._updateControls();
+  }
+  _updateControls() {
+    const states=this._hass&&this._hass.states||{};
+    for(const [entity,button] of this._buttons){
+      const state=states[entity],valid=state&&["on","off"].includes(state.state);
+      const pending=this._pending.get(entity);
+      if(pending&&valid&&state.state===pending.target&&pending.sent){
+        clearTimeout(pending.timer);this._pending.delete(entity);
+        this._controlStatus.textContent="";
+      }
+      const name=state&&state.attributes&&state.attributes.friendly_name||entity;
+      button.title=name+" · "+(valid?state.state:"unavailable");
+      button.setAttribute("aria-label",button.title);
+      button.setAttribute("aria-pressed",valid&&state.state==="on"?"true":"false");
+      button.disabled=!valid||this._pending.has(entity)||typeof this._hass.callService!=="function";
+    }
+  }
+  async _operateControl(entity) {
+    const button=this._buttons.get(entity),domain=controlDomain(entity);
+    const hass=this._hass,state=hass&&hass.states[entity];
+    if(!this.isConnected||!button||button.disabled||!domain||!state||!["on","off"].includes(state.state)||this._pending.has(entity))return;
+    const target=state.state==="on"?"off":"on";
+    const pending={target,sent:false,timer:null};
+    this._pending.set(entity,pending);
+    button.disabled=true;
+    this._controlStatus.textContent="Requesting "+target+"…";
+    pending.timer=setTimeout(()=>{
+      if(this._pending.get(entity)!==pending)return;
+      this._pending.delete(entity);
+      this._controlStatus.textContent="No state confirmation; check the device.";
+      this._updateControls();
+    },10000);
+    try {
+      // Explicit on/off, never a speculative toggle. Native HA user permissions apply.
+      await hass.callService(domain,target==="on"?"turn_on":"turn_off",{entity_id:entity});
+      if(this._pending.get(entity)!==pending)return;
+      pending.sent=true;
+      this._updateControls();
+    } catch(error) {
+      if(this._pending.get(entity)!==pending)return;
+      clearTimeout(pending.timer);this._pending.delete(entity);
+      this._controlStatus.textContent="Control failed or not permitted.";
+      this._updateControls();
+    }
   }
   getCardSize(){return 6;}
   static getStubConfig(){return {};}
