@@ -30,8 +30,16 @@
 - [x] Native environmental mapping, setup suggestions and UI controls implemented.
 - [x] Unit/scale/freshness handling and astronomy text implemented.
 - [x] Optional shared modelled AQI provider implemented with opt-in, attribution and native precedence.
-- [ ] Expanded CI passes on v0.2.0.
+- [x] Expanded CI passed on v0.2.0 (5b3193f, 23 tests).
 - [ ] Running-HA setup, options reload, live sources and both displays verified.
 - [ ] Optional model provider tested live with location-sharing consent; verify fetch and unload.
 - [ ] Resource benchmark and all v0.1.0 physical release gates passed.
 - [ ] Merge/tag after verification.
+
+## v0.3.0 checkpoint (stacked on unreleased v0.2.0)
+- [x] Procedural local sky, landscape and native weather condition mapping implemented.
+- [x] Solar elevation palette, celestial projection, reduced-motion and adaptive quality implemented.
+- [x] Independent sky opacity, foreground and environmental text preserved.
+- [ ] Expanded CI passes.
+- [ ] Browser and physical display rendering, contrast, actual frame rate and resource use verified.
+- [ ] Earlier physical release gates passed; merge/tag after verification.

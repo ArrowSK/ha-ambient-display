@@ -1,4 +1,10 @@
 # Changelog
+## 0.3.0 (development, unreleased)
+- Procedural sky and landscape with animated native weather conditions, day/twilight/night gradients and symbolic celestial projection.
+- Independent background opacity retained; automatic, low and static modes; reduced-motion support and hidden/disconnected cleanup.
+- Bounded-resolution local Canvas renderer, no new assets, dependencies, backend tasks or network requests.
+- Added renderer mapping, projection, lifecycle and quality tests. Physical rendering and measured frame rate pending.
+
 ## 0.2.0 (development, unreleased)
 - Native environmental source suggestions, AQI, PM2.5, PM10, Sun, Moon phase and optional lunar angles.
 - Explicit AQI scales, unit-aware particulate display, weather humidity/wind, stale/missing data handling.

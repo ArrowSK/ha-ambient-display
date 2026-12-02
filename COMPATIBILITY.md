@@ -9,3 +9,5 @@
 Requires storage-mode Lovelace resources and native Cast HTTPS reachability. Native Google idle mode cannot be permanently replaced through Cast. Actual Cast behavior varies by firmware.
 
 v0.2.0: environmental engine and modelled provider are development-only until live HA and hardware tests pass. No verified live-provider test yet. Native source units and scale depend on the selected integration.
+
+ v0.3.0: Canvas renderer requires a working Canvas 2D context; CSS sky remains fallback if rendering fails. Older Lenovo and Nest Hub rendering, actual frame rate and reduced-motion behavior are unverified.

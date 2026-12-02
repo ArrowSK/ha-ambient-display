@@ -6,3 +6,5 @@ v1.0: weather animations, solar/lunar visualization, AQI, optional providers, pe
 Targets (not measurements): Pi 4 <=1 percentage point additional average CPU and <=20 MB incremental backend memory; compressed custom frontend <=150 KB; adaptive 15–30 FPS; 99% eligible idle availability; recovery <=30 seconds after supported media ends; no observed unwanted interruptions; 168-hour stability; >=90% backend test coverage; no extra processes, required paid APIs, manual IP/YAML, mandatory custom integrations or telemetry.
 
 v0.2.0: optional native environmental inputs and setup suggestions, explicit AQI scale, unit preservation, stale/missing suppression, native Sun and Moon data, optional shared Open-Meteo model provider with opt-in and attribution. No mandatory external service or key. Animation/celestial graphical rendering remains v0.3.0.
+
+v0.3.0: local procedural sky/landscape, native weather conditions, solar palette, actual valid angle projection, independent opacity, bounded canvas, adaptive/low/static quality and cleanup; no extra runtime dependency or server work.
