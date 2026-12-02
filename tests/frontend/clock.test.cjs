@@ -166,3 +166,21 @@ test("all approved foreground colours exceed 7:1 against maximum protected backg
   }
   assert.equal(vm.runInContext('safeChoice(FONT_COLORS,"#000","white")',context),"#ffffff");
 });
+
+test("solar glyph state and explicit AQI category",()=>{
+  const {card,elements}=mount();
+  card.setConfig({time_zone:"UTC",aqi:"sensor.aqi",aqi_scale:"openweather",sun:"sun.sun",moon:"sensor.moon",language:"en"});
+  const data=hass("0","sunny");data.states["sensor.aqi"]={state:"3"};data.states["sensor.moon"]={state:"full_moon"};data.states["sun.sun"]={state:"below_horizon",attributes:{elevation:-3}};
+  card.hass=data;
+  assert.equal(elements.get(".aqi-value").textContent,"3");
+  assert.match(elements.get(".aqi-label").textContent,/Moderate/);
+  assert.equal(elements.get(".sun-label").textContent,"Twilight");
+  assert.equal(elements.get(".moon-label").textContent,"full moon");
+  data.states["sun.sun"].attributes.elevation=-25;card.hass=data;
+  assert.equal(elements.get(".sun-label").textContent,"Night");
+  card.setConfig({...card._config,aqi_scale:"unknown"});
+  assert.match(elements.get(".aqi-label").textContent,/Scale unknown/);
+  card.setConfig({...card._config,show_astronomy:false});
+  assert.equal(elements.get(".sun-phase").hidden,true);
+  assert.equal(elements.get(".moon-phase").hidden,true);
+});

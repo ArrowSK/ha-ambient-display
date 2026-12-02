@@ -110,3 +110,6 @@ Native Cast discovery, environmental sources, procedural atmospheric backgrounds
 
 ## Development
 See the [roadmap](ROADMAP.md), [testing instructions](TESTING.md), [compatibility matrix](COMPATIBILITY.md), [security policy](SECURITY.md), and [contributing guide](CONTRIBUTING.md). Report problems in [GitHub issues](https://github.com/ArrowSK/ha-ambient-display/issues). MIT licensed.
+
+## v0.9.2 design candidate
+The main screen has a clock, weather icon, readable AQI category and environmental values, plus Sun horizon state and Moon phase pictograms. Exact angles, PM readings and extra widgets remain in Details. Display density can be selected in each profile, bounded by actual viewport dimensions. The full-screen scrim protects the existing palette. OpenWeather AQI (1–5) is explicitly selectable; see https://openweathermap.org/api/air-pollution. Do not select a scale solely from a number. Physical appearance and receiver viewport coverage still require retesting.

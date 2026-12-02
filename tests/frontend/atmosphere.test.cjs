@@ -13,7 +13,7 @@ function environment() {
   const calls=[];
   const ctx=new Proxy({},{
     get(target,key){
-      if(key==="createLinearGradient")return ()=>({addColorStop(){}});
+      if(key==="createLinearGradient"||key==="createRadialGradient")return ()=>({addColorStop(){}});
       if(key in target)return target[key];
       return (...args)=>calls.push([key,...args]);
     },

@@ -52,7 +52,8 @@
           "enable_messages": "Ideiglenes automatizálási üzenetek engedélyezése",
           "language": "Kijelző nyelve",
           "font_family": "Betűcsalád",
-          "font_color": "Szövegszín (védett kontraszt)"
+          "font_color": "Szövegszín (védett kontraszt)",
+          "display_size": "Kijelző elrendezési sűrűsége"
         }
       }
     },
@@ -118,7 +119,8 @@
           "enable_messages": "Ideiglenes automatizálási üzenetek engedélyezése",
           "language": "Kijelző nyelve",
           "font_family": "Betűcsalád",
-          "font_color": "Szövegszín (védett kontraszt)"
+          "font_color": "Szövegszín (védett kontraszt)",
+          "display_size": "Kijelző elrendezési sűrűsége"
         }
       }
     },
@@ -136,7 +138,8 @@
         "unknown": "Ismeretlen / forrásspecifikus (kategória nélkül)",
         "us": "US EPA AQI",
         "european": "Európai AQI (Open-Meteo skála)",
-        "universal": "Univerzális AQI (forrásspecifikus)"
+        "universal": "Univerzális AQI (forrásspecifikus)",
+        "openweather": "OpenWeather AQI (1–5)"
       }
     },
     "animation_quality": {
@@ -212,6 +215,14 @@
         "mint": "Mentazöld",
         "lavender": "Levendula",
         "amber": "Meleg borostyán"
+      }
+    },
+    "display_size": {
+      "options": {
+        "auto": "Automatikus",
+        "compact": "Kompakt",
+        "standard": "Normál",
+        "expanded": "Bővített"
       }
     }
   },

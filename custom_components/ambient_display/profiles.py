@@ -5,7 +5,7 @@ import re
 from .const import CONF_PROFILES, CONTROL_DOMAINS, MAX_CONTROLS, VIEW_PATH
 
 DEFAULTS = {
-    "language": "auto",
+    "language": "auto", "display_size": "auto",
     "font_family": "system", "font_color": "white",
     "clock_format": "24h", "clock_style": "classic", "layout": "center",
     "show_date": True, "show_weather": True, "show_environment": True,
@@ -40,6 +40,8 @@ FONT_FAMILIES = ["system","humanist","serif","mono"]
 FONT_COLORS = ["white","ivory","ice","mint","lavender","amber"]
 
 def valid_profile(profile):
+    if profile.get("display_size","auto") not in ("auto","compact","standard","expanded"):
+        return False
     if profile.get("font_family","system") not in FONT_FAMILIES or profile.get("font_color","white") not in FONT_COLORS:
         return False
     try:

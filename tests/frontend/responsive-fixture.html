@@ -25,15 +25,20 @@ window.runChecks=()=>{
  check(clock.scrollWidth<=clock.clientWidth+1,"clock clipped horizontally");
  check(primary.bottom<=box.bottom+1&&primary.top>=box.top,"primary clipped vertically");
  check(fg.left>=box.left-1&&fg.right<=box.right+1,"foreground outside screen");
- check(d.height>=45,"no useful secondary information area");
+ check(!select(".moon-phase").hidden&&!select(".sun-phase").hidden,"celestial icons missing");
+ const celestial=select(".celestial").getBoundingClientRect();check(celestial.bottom<=box.bottom+1,"celestial icons clipped");
+ check(Math.abs(box.bottom-innerHeight)<=1,"unused viewport strip");
+ select(".details-toggle").click();
+ const open=details.getBoundingClientRect();check(open.height>=45,"no useful detail area");
  check(details.scrollWidth<=details.clientWidth+1,"horizontal detail overflow");
- check(d.bottom<=box.bottom+1,"details outside screen");
+ check(open.bottom<=box.bottom+1,"details outside screen");
  const button=select(".control").getBoundingClientRect();check(button.width>=44&&button.height>=44,"touch target");
- check(button.bottom<=fg.top+1,"touch controls overlap text");
+ check(button.bottom<=primary.top+1,"touch controls overlap text");
  details.scrollTop=details.scrollHeight;
  check(details.scrollTop+details.clientHeight>=details.scrollHeight-2,"details unreachable");details.scrollTop=0;
- const color=rgb(getComputedStyle(clock).color),back=rgb(getComputedStyle(select(".foreground")).backgroundColor);
- check(back.length===4&&back[3]>=.82,"protected backdrop");
+ select(".details-toggle").click();
+ const color=rgb(getComputedStyle(clock).color);
+ check(getComputedStyle(select(".scrim")).backgroundImage.includes("0.82"),"protected backdrop");
  const ratio=(lum(color)+.05)/(lum([46,46,46])+.05);check(ratio>=7,"contrast");
  minClock=Math.min(minClock,fs);minDetails=Math.min(minDetails,ds);minRatio=Math.min(minRatio,ratio);count++;
  }

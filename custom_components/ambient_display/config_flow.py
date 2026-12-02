@@ -45,7 +45,7 @@ def form(hass, current=None):
         marker = vol.Optional(key, description={"suggested_value": suggested}) if suggested else vol.Optional(key)
         schema[marker] = selector.EntitySelector(cfg)
     schema[vol.Required(CONF_AQI_SCALE, default=current.get(CONF_AQI_SCALE, "unknown"))] = selector.SelectSelector(
-        selector.SelectSelectorConfig(options=["unknown","us","european","universal"], translation_key="aqi_scale")
+        selector.SelectSelectorConfig(options=["unknown","us","european","universal","openweather"], translation_key="aqi_scale")
     )
     schema[vol.Required(CONF_MODELLED_AQI, default=current.get(CONF_MODELLED_AQI, False))] = selector.BooleanSelector()
     schema[vol.Required(CONF_ANIMATION_QUALITY, default=current.get(CONF_ANIMATION_QUALITY, "auto"))] = selector.SelectSelector(
@@ -71,6 +71,7 @@ def profile_form(hass, current):
     current = {**DEFAULTS, **current}
     schema = {}
     choices = {
+        "display_size": [(v,v) for v in ("auto","compact","standard","expanded")],
         "font_family": [(v,v) for v in FONT_FAMILIES],
         "font_color": [(v,v) for v in FONT_COLORS],
         "language": [("auto",""),("en",""),("hu",""),("ru",""),("uk","")],

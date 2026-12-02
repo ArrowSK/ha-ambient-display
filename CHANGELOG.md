@@ -1,4 +1,10 @@
 # Changelog
+## 0.9.2 (RC UI refinement)
+- Integrated contrast-safe background, larger clock, structured glance values and separate details.
+- Visual solar horizon state and all eight lunar phase pictograms with localized labels on main view.
+- Explicit OpenWeather 1–5 AQI scale option and health category; unknown scales remain unclassified.
+- Responsive density, soft cloud gradients and weather icons; hardware visual acceptance pending.
+
 ## 0.9.1 (RC hotfix)
 - Add native Controls dashboard tab with all-displays and per-display automatic casting switches, and manual Start buttons.
 - Ignore malformed options attributes during environmental discovery.

@@ -52,7 +52,8 @@
           "enable_messages": "Allow temporary automation messages on this display",
           "language": "Display language",
           "font_family": "Font family",
-          "font_color": "Text colour (contrast protected)"
+          "font_color": "Text colour (contrast protected)",
+          "display_size": "Display density"
         }
       }
     },
@@ -118,7 +119,8 @@
           "enable_messages": "Allow temporary automation messages on this display",
           "language": "Display language",
           "font_family": "Font family",
-          "font_color": "Text colour (contrast protected)"
+          "font_color": "Text colour (contrast protected)",
+          "display_size": "Display density"
         }
       }
     },
@@ -136,7 +138,8 @@
         "unknown": "Unknown / source-specific (no category)",
         "us": "US EPA AQI",
         "european": "European AQI (Open-Meteo scale)",
-        "universal": "Universal AQI (source-specific)"
+        "universal": "Universal AQI (source-specific)",
+        "openweather": "OpenWeather AQI (1–5)"
       }
     },
     "animation_quality": {
@@ -212,6 +215,14 @@
         "mint": "Soft mint",
         "lavender": "Lavender",
         "amber": "Warm amber"
+      }
+    },
+    "display_size": {
+      "options": {
+        "auto": "Automatic",
+        "compact": "Compact",
+        "standard": "Standard",
+        "expanded": "Expanded"
       }
     }
   },
