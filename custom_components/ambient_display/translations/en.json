@@ -3,11 +3,19 @@
     "step": {
       "user": {
         "title": "Select your displays",
-        "description": "Choose discovered Google Cast displays and optional existing weather and illuminance entities. Start casting manually after setup.",
+        "description": "Select existing entities; unambiguous sources may be suggested during initial setup. Select the AQI scale documented by your source.",
         "data": {
           "displays": "Displays",
           "weather": "Weather (optional)",
-          "illuminance": "Room illumination (optional)"
+          "illuminance": "Room illumination (optional)",
+          "aqi": "Air quality index sensor (optional)",
+          "aqi_scale": "AQI scale (verify with source)",
+          "pm25": "PM2.5 sensor (optional)",
+          "pm10": "PM10 sensor (optional)",
+          "sun": "Sun (optional)",
+          "moon": "Moon phase sensor (optional)",
+          "moon_elevation": "Moon elevation sensor in degrees (optional)",
+          "moon_azimuth": "Moon azimuth sensor in degrees (optional)"
         }
       }
     },
@@ -26,8 +34,17 @@
         "data": {
           "displays": "Displays",
           "weather": "Weather (optional)",
-          "illuminance": "Room illumination (optional)"
-        }
+          "illuminance": "Room illumination (optional)",
+          "aqi": "Air quality index sensor (optional)",
+          "aqi_scale": "AQI scale (verify with source)",
+          "pm25": "PM2.5 sensor (optional)",
+          "pm10": "PM10 sensor (optional)",
+          "sun": "Sun (optional)",
+          "moon": "Moon phase sensor (optional)",
+          "moon_elevation": "Moon elevation sensor in degrees (optional)",
+          "moon_azimuth": "Moon azimuth sensor in degrees (optional)"
+        },
+        "description": "Select existing entities; unambiguous sources may be suggested during initial setup. Select the AQI scale documented by your source."
       }
     },
     "error": {

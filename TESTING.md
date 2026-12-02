@@ -9,3 +9,6 @@ Run `python -m unittest discover -s tests -v`, `python -m compileall -q custom_c
 5. Rename a Cast entity, then verify correct target resolution. Reload options; remove integration; confirm own resource/panel removed and other dashboards unchanged. Restart after removal.
 6. Collect 15-minute baseline and 15-minute active measurements under equivalent workload; record CPU, memory, JS performance if observable. Do not publish private diagnostics.
 7. Record results in COMPATIBILITY and BENCHMARKS; leave release gate open for any unexecuted or failed criterion.
+
+## v0.2.0
+Verify unique-source suggestions, ambiguous choices, clearing optional fields, old configurations, AQI scale, PM units, stale/unavailable readings, lunar phase versus angles, and unchanged clock/background on both devices. These physical tests remain pending.

@@ -16,7 +16,7 @@
 ## v0.1.0 checkpoint
 - [x] Development implementation written.
 - [x] Initial compile, metadata and policy CI checks passed (commit cb25330).
-- [ ] Expanded frontend and HA API smoke checks passed on current revision.
+- [x] Expanded v0.1.0 frontend and HA API smoke checks passed (b242bb9).
 - [ ] Clean installation in HA and device selection verified.
 - [ ] Lenovo Smart Display 10 renders preview through Cast.
 - [ ] Google Nest Hub renders preview through Cast.
@@ -25,3 +25,12 @@
 - [ ] Unload/reload and dashboard collision tests in running HA.
 - [ ] Raspberry Pi 4 baseline and incremental measurements recorded.
 - [ ] Release approval/tag after verification.
+
+## v0.2.0 checkpoint (stacked on unreleased v0.1.0)
+- [x] Native environmental mapping, setup suggestions and UI controls implemented.
+- [x] Unit/scale/freshness handling and astronomy text implemented.
+- [ ] Optional shared modelled AQI provider.
+- [ ] Expanded CI passes on v0.2.0.
+- [ ] Running-HA setup, options reload, live sources and both displays verified.
+- [ ] Resource benchmark and all v0.1.0 physical release gates passed.
+- [ ] Merge/tag after verification.

@@ -7,3 +7,16 @@ DASHBOARD_PATH = "ambient-display"
 VIEW_PATH = "clock"
 RESOURCE_URL = "/ambient_display/clock.js"
 ICON = "mdi:weather-cloudy-clock"
+
+CONF_AQI = "aqi"
+CONF_AQI_SCALE = "aqi_scale"
+CONF_PM25 = "pm25"
+CONF_PM10 = "pm10"
+CONF_SUN = "sun"
+CONF_MOON = "moon"
+CONF_MOON_ELEVATION = "moon_elevation"
+CONF_MOON_AZIMUTH = "moon_azimuth"
+ENVIRONMENT_KEYS = (
+    CONF_WEATHER, CONF_ILLUMINANCE, CONF_AQI, CONF_PM25, CONF_PM10,
+    CONF_SUN, CONF_MOON, CONF_MOON_ELEVATION, CONF_MOON_AZIMUTH,
+)
