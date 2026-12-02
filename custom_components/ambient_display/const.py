@@ -33,3 +33,7 @@ CONF_INHIBIT = "inhibit_entities"
 CONF_ALLOW_WAKE = "allow_wake"
 IDLE_DELAY = 20
 RETRY_DELAYS = (60, 120, 240, 480, 900)
+
+CONF_PROFILES = "profiles"
+MAX_CONTROLS = 4
+CONTROL_DOMAINS = ("light", "fan", "switch", "input_boolean")

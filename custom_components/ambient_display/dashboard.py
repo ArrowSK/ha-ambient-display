@@ -9,16 +9,21 @@ from homeassistant.components.lovelace.resources import ResourceStorageCollectio
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.json import json_bytes, json_fragment
 
-from .const import CONF_ANIMATION_QUALITY, CONF_AQI_SCALE, ENVIRONMENT_KEYS, DASHBOARD_PATH, ICON, RESOURCE_URL, VIEW_PATH
+from .profiles import display_card, view_path
+from .const import CONF_DISPLAYS, CONF_PROFILES, CONF_ANIMATION_QUALITY, CONF_AQI_SCALE, ENVIRONMENT_KEYS, DASHBOARD_PATH, ICON, RESOURCE_URL, VIEW_PATH
 
 def configuration(settings, timezone):
     card = {"type": "custom:ambient-display-clock", "time_zone": timezone}
     for key in (*ENVIRONMENT_KEYS, CONF_AQI_SCALE, CONF_ANIMATION_QUALITY, "modelled_entity"):
         if settings.get(key):
             card[key] = settings[key]
-    return {"title": "Ambient Display", "views": [
-        {"title": "Clock", "path": VIEW_PATH, "type": "panel", "cards": [card]}
-    ]}
+    views = [{"title": "Clock", "path": VIEW_PATH, "type": "panel", "cards": [card]}]
+    for uid in settings.get(CONF_DISPLAYS, []):
+        profile = settings.get(CONF_PROFILES, {}).get(uid)
+        if profile is not None:
+            views.append({"title": profile.get("title","Display"), "path": view_path(settings,uid),
+                          "type":"panel", "cards":[display_card(card,profile)]})
+    return {"title":"Ambient Display","views":views}
 
 class AmbientDashboard(LovelaceConfig):
     """Ephemeral read-only dashboard. Never write Lovelace storage files."""
@@ -32,7 +37,7 @@ class AmbientDashboard(LovelaceConfig):
         return MODE_YAML
 
     async def async_get_info(self):
-        return {"mode": MODE_YAML, "views": 1}
+        return {"mode": MODE_YAML, "views": len(self._config["views"])}
 
     async def async_load(self, force):
         return self._config

@@ -10,3 +10,5 @@ v0.2.0: optional native environmental inputs and setup suggestions, explicit AQI
 v0.3.0: local procedural sky/landscape, native weather conditions, solar palette, actual valid angle projection, independent opacity, bounded canvas, adaptive/low/static quality and cleanup; no extra runtime dependency or server work.
 
 v0.4.0: explicit automatic opt-in, 20-second idle dwell, bounded retry, per-display pause, shared local-time launch window/presence/inhibitors, native app protection, no forced stops, unload cancellation, 72-hour physical qualification.
+
+v0.5.0: UI-only per-display presentation, stable dedicated view routing, room-specific illumination, clock styles, layouts, widget toggles, configurable darkness and up to four explicitly enabled state-aware corner controls. No arbitrary services or new auth endpoints; profile preview is live, not a sandbox.

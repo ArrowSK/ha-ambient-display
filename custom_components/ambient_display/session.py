@@ -16,6 +16,7 @@ from .const import (
     CONF_SCHEDULE_START, CONF_SCHEDULE_END, DASHBOARD_PATH, IDLE_DELAY, RETRY_DELAYS, VIEW_PATH,
 )
 from .discovery import displays
+from .profiles import view_path
 from .policy import blockers_clear, can_auto_start, can_start, schedule_open, retry_delay
 
 _LOGGER = logging.getLogger(__name__)
@@ -246,7 +247,7 @@ class SessionManager:
             session.last_request = now
             await self.hass.services.async_call(
                 "cast","show_lovelace_view",
-                {"entity_id":state.entity_id,"dashboard_path":DASHBOARD_PATH,"view_path":VIEW_PATH},
+                {"entity_id":state.entity_id,"dashboard_path":DASHBOARD_PATH,"view_path":view_path(self.settings,uid)},
                 blocking=True,context=context,
             )
             return True

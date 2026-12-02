@@ -4,6 +4,7 @@ from homeassistant import config_entries
 from homeassistant.helpers import selector
 
 from .const import (
+    CONF_PROFILES, CONTROL_DOMAINS, MAX_CONTROLS,
     CONF_AUTO_CAST, CONF_ALLOW_WAKE, CONF_INHIBIT, CONF_PRESENCE,
     CONF_SCHEDULE_START, CONF_SCHEDULE_END,
     CONF_ANIMATION_QUALITY, CONF_AQI, CONF_AQI_SCALE, CONF_DISPLAYS, CONF_ILLUMINANCE,
@@ -12,6 +13,7 @@ from .const import (
 )
 from .environment import suggestions
 from .discovery import displays
+from .profiles import DEFAULTS, valid_profile
 
 def form(hass, current=None):
     """Build selectors with optional shared environment sources."""
@@ -74,7 +76,64 @@ def form(hass, current=None):
 def valid(hass, data):
     return bool(data.get(CONF_DISPLAYS)) and set(data[CONF_DISPLAYS]).issubset(displays(hass))
 
-class AmbientDisplayConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+def profile_form(hass, current):
+    current = {**DEFAULTS, **current}
+    schema = {}
+    choices = {
+        "clock_format": [("24h","24-hour"),("12h","12-hour")],
+        "clock_style": [("classic","Classic"),("bold","Bold"),("compact","Compact")],
+        "layout": [("center","Centered"),("left","Left aligned"),("right","Right aligned")],
+        "animation_quality": [("inherit","Shared default"),("auto","Automatic"),("low","Low"),("static","Static")],
+        "controls_corner": [("left","Top left"),("right","Top right")],
+    }
+    for key, values in choices.items():
+        schema[vol.Required(key,default=current[key])] = selector.SelectSelector(
+            selector.SelectSelectorConfig(options=[{"value":v,"label":label} for v,label in values]))
+    for key in ("show_date","show_weather","show_environment","show_astronomy","inherit_lux","enable_controls"):
+        schema[vol.Required(key,default=current[key])] = selector.BooleanSelector()
+    for key,low,high in (("min_darkness",0,100),("max_darkness",0,100),("full_lux",1,10000)):
+        schema[vol.Required(key,default=current[key])] = selector.NumberSelector(
+            selector.NumberSelectorConfig(min=low,max=high,step=1,mode=selector.NumberSelectorMode.BOX))
+    for key,config in (
+        ("weather",selector.EntitySelectorConfig(domain="weather")),
+        ("illuminance",selector.EntitySelectorConfig(domain="sensor",device_class="illuminance")),
+    ):
+        marker=vol.Optional(key,description={"suggested_value":current[key]}) if current.get(key) else vol.Optional(key)
+        schema[marker]=selector.EntitySelector(config)
+    schema[vol.Optional("controls",default=current.get("controls",[]))]=selector.EntitySelector(
+        selector.EntitySelectorConfig(domain=list(CONTROL_DOMAINS),multiple=True))
+    return vol.Schema(schema)
+
+
+class ProfileWizard:
+    """Shared UI flow for new and existing config entries, with atomic save."""
+    def _begin_profiles(self, data, previous):
+        self._profile_data = dict(data)
+        self._previous_profiles = previous.get(CONF_PROFILES,{})
+        self._profile_data[CONF_PROFILES] = {}
+        self._profile_queue = list(data[CONF_DISPLAYS])
+
+    async def async_step_profile(self, user_input=None):
+        uid = self._profile_queue[0]
+        errors = {}
+        if user_input is not None:
+            if valid_profile(user_input):
+                label = displays(self.hass).get(uid, ("", "Display"))[1].split(" — ")[0]
+                self._profile_data[CONF_PROFILES][uid] = {**user_input,"title":label[:80]}
+                self._profile_queue.pop(0)
+                if not self._profile_queue:
+                    return self._finish_profiles()
+                uid = self._profile_queue[0]
+                user_input = None
+            else:
+                errors["base"]="invalid_profile"
+        label = displays(self.hass).get(uid, ("", "Display"))[1]
+        current = user_input if user_input is not None else self._previous_profiles.get(uid,{})
+        return self.async_show_form(step_id="profile",data_schema=profile_form(self.hass,current),
+            errors=errors,description_placeholders={"display":label})
+
+
+class AmbientDisplayConfigFlow(ProfileWizard, config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def async_step_user(self, user_input=None):
@@ -85,23 +144,30 @@ class AmbientDisplayConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors = {}
         if user_input is not None:
             if valid(self.hass, user_input):
-                return self.async_create_entry(title="Ambient Display", data=user_input)
+                self._begin_profiles(user_input,{})
+                return await self.async_step_profile()
             errors["base"] = "invalid_displays"
         return self.async_show_form(step_id="user", data_schema=form(self.hass, user_input), errors=errors)
+
+    def _finish_profiles(self):
+        return self.async_create_entry(title="Ambient Display",data=self._profile_data)
 
     @staticmethod
     def async_get_options_flow(config_entry):
         return AmbientDisplayOptionsFlow()
 
-class AmbientDisplayOptionsFlow(config_entries.OptionsFlow):
+class AmbientDisplayOptionsFlow(ProfileWizard, config_entries.OptionsFlow):
+    def _finish_profiles(self):
+        return self.async_create_entry(title="",data=self._profile_data)
+
     async def async_step_init(self, user_input=None):
         if not displays(self.hass):
             return self.async_abort(reason="no_displays")
         errors = {}
         if user_input is not None:
             if valid(self.hass, user_input):
-                # Full replacement, so clearing an optional entity actually clears it.
-                return self.async_create_entry(title="", data=user_input)
+                self._begin_profiles(user_input,self.config_entry.options or self.config_entry.data)
+                return await self.async_step_profile()
             errors["base"] = "invalid_displays"
         current = user_input if user_input is not None else (self.config_entry.options or self.config_entry.data)
         return self.async_show_form(step_id="init", data_schema=form(self.hass, current), errors=errors)
