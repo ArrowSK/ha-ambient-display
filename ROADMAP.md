@@ -55,7 +55,7 @@
 ## v0.5.0 checkpoint (stacked on unreleased v0.4.0)
 - [x] Stable per-display profiles and dedicated Cast views, UI configuration and safe shared defaults.
 - [x] Per-room illumination, visual options, widget visibility and configurable touch controls.
-- [ ] Expanded CI and browser touch-control tests pass.
+- [x] v0.5.0 expanded CI passed (aec2edd, 45 tests plus browser smoke; run 46925456821).
 - [ ] Running HA setup/options upgrade, per-display profile preview and live Cast routing verified.
 - [ ] Touch controls, actual entity feedback and permission behavior verified on both displays.
 - [ ] Inherited physical qualification and performance gates complete.
@@ -63,6 +63,6 @@
 ## v0.6.0 checkpoint (stacked on unreleased v0.5.0)
 - [x] Per-profile read-only widgets and explicit binary warning sources.
 - [x] Opt-in temporary messages, expiry, targeted admin-only actions and safe text rendering.
-- [ ] Expanded CI, including inherited v0.5.0 checks, passes.
+- [x] v0.6.0 expanded CI passed (d35506a, 52 tests plus browser smoke; run 46926859523).
 - [ ] Running-HA setup, action selector, recorder/privacy behavior and live display validation.
 - [ ] Feature-complete physical qualification and inherited release gates.
