@@ -8,7 +8,8 @@ import shutil
 import tempfile
 from pathlib import Path
 from homeassistant import bootstrap
-from homeassistant.core import HomeAssistant
+from homeassistant.runner import RuntimeConfig
+import yaml
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.helpers import entity_registry as er
 from homeassistant.components.lovelace.const import LOVELACE_DATA
@@ -18,10 +19,11 @@ async def main():
     with tempfile.TemporaryDirectory(prefix="ambient-rc-") as directory:
         root=Path(directory)
         shutil.copytree(Path("/src/custom_components"),root/"custom_components")
-        hass=HomeAssistant(directory)
+        config={"homeassistant":{"name":"CI fixture","latitude":0,"longitude":0,"elevation":0,"unit_system":"metric","time_zone":"UTC"},"frontend":{},"lovelace":{},"cast":{}}
+        (root/"configuration.yaml").write_text(yaml.safe_dump(config))
+        hass=await bootstrap.async_setup_hass(RuntimeConfig(config_dir=directory,skip_pip=True,verbose=True,log_no_color=True))
+        assert hass is not None and not hass.config.recovery_mode
         try:
-            config={"homeassistant":{"name":"CI fixture","latitude":0,"longitude":0,"elevation":0,"unit_system":"metric","time_zone":"UTC"},"frontend":{},"lovelace":{},"cast":{}}
-            assert await bootstrap.async_from_config_dict(config,hass) is hass
             await hass.async_start()
             registry=er.async_get(hass)
             target=registry.async_get_or_create("media_player","cast","ci-display",suggested_object_id="ci_display")

@@ -8,6 +8,7 @@
   "dependencies": [
     "cast",
     "frontend",
+    "http",
     "lovelace"
   ],
   "documentation": "https://github.com/ArrowSK/ha-ambient-display",

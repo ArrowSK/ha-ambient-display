@@ -11,7 +11,7 @@ class MetadataTests(unittest.TestCase):
         self.assertEqual(manifest["version"], "0.9.0")
         self.assertEqual(manifest["requirements"], [])
         self.assertTrue(manifest["config_flow"])
-        self.assertEqual(set(manifest["dependencies"]), {"cast", "frontend", "lovelace"})
+        self.assertEqual(set(manifest["dependencies"]), {"cast", "frontend", "http", "lovelace"})
 
     def test_translations(self):
         directory = ROOT / "custom_components/ambient_display"

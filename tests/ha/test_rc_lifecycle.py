@@ -25,7 +25,7 @@ class ReleaseLifecycleTests(unittest.IsolatedAsyncioTestCase):
             entry.runtime_data["sessions"].close.assert_not_awaited()
 
     async def test_restore_unknown_does_not_resume(self):
-        manager=SimpleNamespace(sessions={"test":SimpleNamespace()},allowed=True,set_enabled=Mock())
+        manager=SimpleNamespace(sessions={"test":SimpleNamespace(uid="test")},allowed=True,set_enabled=Mock())
         switch=AutoDisplay(manager,"test","Test")
         with patch("homeassistant.helpers.restore_state.RestoreEntity.async_added_to_hass",AsyncMock()),patch.object(switch,"async_get_last_state",AsyncMock(return_value=SimpleNamespace(state="unknown"))):
             await switch.async_added_to_hass()
