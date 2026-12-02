@@ -15,3 +15,5 @@ Code commit `9cff467`, [CI run 46928458001](https://github.com/ArrowSK/ha-ambien
 
 ## v0.8.0 CI
 Code revision `6879e5d`: 43,686 raw bytes and 13,810 gzip bytes for the custom frontend (9.21% of 150,000-byte budget); 65 automated tests, headless Chrome and ZIP integrity/upload passed. [CI run](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46931418526). Physical CPU/RSS and frame-rate measurements remain pending.
+
+Typography refinement `678c177`: custom JS 47,939 raw / 15,011 gzip bytes. 384 real browser layout cases, 68 automated tests, package integrity passed. Physical performance remains unknown.
