@@ -1,0 +1,226 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kijelzők kiválasztása",
+        "description": "Válasszon meglévő entitásokat; egyértelmű forrásokat a kezdeti beállítás javasolhat. Ellenőrizze a forrás AQI-skáláját. A modellezett AQI-t csak akkor engedélyezze, ha hozzájárul a HA koordinátáinak két tizedesre kerekített átadásához az Open-Meteo részére. Óránként egy lekérés, jogosult nem kereskedelmi használatra ingyenes; natív AQI-érzékelő mellett nincs lekérés. Az automatikus Cast csak a megadott időszakban indul, a meglévő alkalmazást a végén nem állítja le. Állítson be tiltó entitásokat csoportokhoz, időzítőkhöz és más tevékenységekhez. A kézi indítás nem veszi figyelembe az időszakot és jelenlétet, de a tiltásokat igen.",
+        "data": {
+          "displays": "Kijelzők",
+          "weather": "Időjárás (opcionális)",
+          "illuminance": "Helyiség megvilágítása (opcionális)",
+          "aqi": "Levegőminőségi index érzékelője (opcionális)",
+          "aqi_scale": "AQI-skála (ellenőrizze a forrásnál)",
+          "pm25": "PM2,5-érzékelő (opcionális)",
+          "pm10": "PM10-érzékelő (opcionális)",
+          "sun": "Nap (opcionális)",
+          "moon": "Holdfázis-érzékelő (opcionális)",
+          "moon_elevation": "Hold magassági szöge fokban (opcionális)",
+          "moon_azimuth": "Hold azimutja fokban (opcionális)",
+          "modelled_aqi": "Open-Meteo modellezett AQI használata, ha nincs kiválasztott AQI-érzékelő",
+          "animation_quality": "Háttéranimáció minősége (figyelembe veszi a csökkentett mozgást)",
+          "auto_cast": "Automatikus Cast indítása tétlen állapotban (opcionális)",
+          "allow_wake": "Cast engedélyezése kikapcsolt, ismeretlen hátterű eszközökön (felébresztheti a tévét)",
+          "schedule_start": "Automatikus Cast kezdete (HA helyi idő)",
+          "schedule_end": "Automatikus Cast vége (azonos időpontok: egész nap)",
+          "presence": "Jelenlétérzékelő bekapcsolt állapota szükséges (opcionális)",
+          "inhibit_entities": "Cast tiltása, ha ezen entitások állapota nem off/idle/standby (opcionális)"
+        }
+      },
+      "profile": {
+        "title": "{display} személyre szabása",
+        "description": "A kijelző külön konfigurálható. A kiválasztott vezérlők valódi eszközöket működtetnek a kijelzőn és a böngészős előnézetben. Csak megbízható kijelzőn engedélyezze őket. Legfeljebb négy entitást válasszon; egész helyiséghez használjon HA világításcsoportot. Az időjárás alapértelmezésben a közös forrást örökli; a megvilágítás örökölhető, felülírható vagy kikapcsolható. Az üzeneteket a háztartás tagjai és HA-felhasználók láthatják; ne adjon meg érzékeny adatokat.",
+        "data": {
+          "clock_format": "Óraformátum",
+          "clock_style": "Óra stílusa",
+          "layout": "Szöveg igazítása",
+          "animation_quality": "Animáció minősége",
+          "controls_corner": "Vezérlőikonok sarka",
+          "show_date": "Dátum megjelenítése",
+          "show_weather": "Időjárás megjelenítése",
+          "show_environment": "Környezeti adatok megjelenítése",
+          "show_astronomy": "Csillagászati adatok megjelenítése",
+          "inherit_lux": "Közös megvilágítás használata helyi érzékelő hiányában",
+          "enable_controls": "Érintéses vezérlés engedélyezése ezen a kijelzőn",
+          "min_darkness": "Háttér minimális fedettsége (%)",
+          "max_darkness": "Háttér maximális fedettsége (%)",
+          "full_lux": "Maximális fedettséghez tartozó megvilágítás (lx)",
+          "weather": "Helyiség időjárási forrása (opcionális)",
+          "illuminance": "Helyiség megvilágításérzékelője (opcionális)",
+          "controls": "Vezérelt entitások (legfeljebb négy, világításcsoport is)",
+          "widgets": "További, csak olvasható érzékelők (legfeljebb hat)",
+          "warning_entities": "Aktív figyelmeztetések bináris érzékelői (legfeljebb három)",
+          "enable_messages": "Ideiglenes automatizálási üzenetek engedélyezése",
+          "language": "Kijelző nyelve"
+        }
+      }
+    },
+    "error": {
+      "invalid_displays": "Válasszon legalább egy regisztrált Cast kijelzőt.",
+      "invalid_profile": "Legfeljebb négy különböző támogatott vezérlőt, hat widgetet és három bináris figyelmeztető érzékelőt válasszon; a minimális fedettség nem lehet nagyobb a maximálisnál."
+    },
+    "abort": {
+      "already_configured": "Az Ambient Display már be van állítva.",
+      "no_displays": "Nem található megfelelő Google Cast eszköz. Először állítsa be a natív Google Cast integrációt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ambient Display beállítása",
+        "description": "Válasszon meglévő entitásokat; egyértelmű forrásokat a kezdeti beállítás javasolhat. Ellenőrizze a forrás AQI-skáláját. A modellezett AQI-t csak akkor engedélyezze, ha hozzájárul a HA koordinátáinak két tizedesre kerekített átadásához az Open-Meteo részére. Óránként egy lekérés, jogosult nem kereskedelmi használatra ingyenes; natív AQI-érzékelő mellett nincs lekérés. Az automatikus Cast csak a megadott időszakban indul, a meglévő alkalmazást a végén nem állítja le. Állítson be tiltó entitásokat csoportokhoz, időzítőkhöz és más tevékenységekhez. A kézi indítás nem veszi figyelembe az időszakot és jelenlétet, de a tiltásokat igen.",
+        "data": {
+          "displays": "Kijelzők",
+          "weather": "Időjárás (opcionális)",
+          "illuminance": "Helyiség megvilágítása (opcionális)",
+          "aqi": "Levegőminőségi index érzékelője (opcionális)",
+          "aqi_scale": "AQI-skála (ellenőrizze a forrásnál)",
+          "pm25": "PM2,5-érzékelő (opcionális)",
+          "pm10": "PM10-érzékelő (opcionális)",
+          "sun": "Nap (opcionális)",
+          "moon": "Holdfázis-érzékelő (opcionális)",
+          "moon_elevation": "Hold magassági szöge fokban (opcionális)",
+          "moon_azimuth": "Hold azimutja fokban (opcionális)",
+          "modelled_aqi": "Open-Meteo modellezett AQI használata, ha nincs kiválasztott AQI-érzékelő",
+          "animation_quality": "Háttéranimáció minősége (figyelembe veszi a csökkentett mozgást)",
+          "auto_cast": "Automatikus Cast indítása tétlen állapotban (opcionális)",
+          "allow_wake": "Cast engedélyezése kikapcsolt, ismeretlen hátterű eszközökön (felébresztheti a tévét)",
+          "schedule_start": "Automatikus Cast kezdete (HA helyi idő)",
+          "schedule_end": "Automatikus Cast vége (azonos időpontok: egész nap)",
+          "presence": "Jelenlétérzékelő bekapcsolt állapota szükséges (opcionális)",
+          "inhibit_entities": "Cast tiltása, ha ezen entitások állapota nem off/idle/standby (opcionális)"
+        }
+      },
+      "profile": {
+        "title": "{display} személyre szabása",
+        "description": "A kijelző külön konfigurálható. A kiválasztott vezérlők valódi eszközöket működtetnek a kijelzőn és a böngészős előnézetben. Csak megbízható kijelzőn engedélyezze őket. Legfeljebb négy entitást válasszon; egész helyiséghez használjon HA világításcsoportot. Az időjárás alapértelmezésben a közös forrást örökli; a megvilágítás örökölhető, felülírható vagy kikapcsolható. Az üzeneteket a háztartás tagjai és HA-felhasználók láthatják; ne adjon meg érzékeny adatokat.",
+        "data": {
+          "clock_format": "Óraformátum",
+          "clock_style": "Óra stílusa",
+          "layout": "Szöveg igazítása",
+          "animation_quality": "Animáció minősége",
+          "controls_corner": "Vezérlőikonok sarka",
+          "show_date": "Dátum megjelenítése",
+          "show_weather": "Időjárás megjelenítése",
+          "show_environment": "Környezeti adatok megjelenítése",
+          "show_astronomy": "Csillagászati adatok megjelenítése",
+          "inherit_lux": "Közös megvilágítás használata helyi érzékelő hiányában",
+          "enable_controls": "Érintéses vezérlés engedélyezése ezen a kijelzőn",
+          "min_darkness": "Háttér minimális fedettsége (%)",
+          "max_darkness": "Háttér maximális fedettsége (%)",
+          "full_lux": "Maximális fedettséghez tartozó megvilágítás (lx)",
+          "weather": "Helyiség időjárási forrása (opcionális)",
+          "illuminance": "Helyiség megvilágításérzékelője (opcionális)",
+          "controls": "Vezérelt entitások (legfeljebb négy, világításcsoport is)",
+          "widgets": "További, csak olvasható érzékelők (legfeljebb hat)",
+          "warning_entities": "Aktív figyelmeztetések bináris érzékelői (legfeljebb három)",
+          "enable_messages": "Ideiglenes automatizálási üzenetek engedélyezése",
+          "language": "Kijelző nyelve"
+        }
+      }
+    },
+    "error": {
+      "invalid_displays": "Válasszon legalább egy regisztrált Cast kijelzőt.",
+      "invalid_profile": "Legfeljebb négy különböző támogatott vezérlőt, hat widgetet és három bináris figyelmeztető érzékelőt válasszon; a minimális fedettség nem lehet nagyobb a maximálisnál."
+    },
+    "abort": {
+      "no_displays": "Nem található megfelelő Google Cast eszköz."
+    }
+  },
+  "selector": {
+    "aqi_scale": {
+      "options": {
+        "unknown": "Ismeretlen / forrásspecifikus (kategória nélkül)",
+        "us": "US EPA AQI",
+        "european": "Európai AQI (Open-Meteo skála)",
+        "universal": "Univerzális AQI (forrásspecifikus)"
+      }
+    },
+    "animation_quality": {
+      "options": {
+        "auto": "Automatikus (legfeljebb 30 FPS)",
+        "low": "Alacsony (legfeljebb 15 FPS)",
+        "static": "Statikus (animáció nélkül)"
+      }
+    },
+    "profile_animation_quality": {
+      "options": {
+        "inherit": "Közös alapérték",
+        "auto": "Automatikus",
+        "low": "Alacsony",
+        "static": "Statikus"
+      }
+    },
+    "clock_format": {
+      "options": {
+        "24h": "24 órás",
+        "12h": "12 órás"
+      }
+    },
+    "clock_style": {
+      "options": {
+        "classic": "Klasszikus",
+        "bold": "Félkövér",
+        "compact": "Kompakt"
+      }
+    },
+    "layout": {
+      "options": {
+        "center": "Középre",
+        "left": "Balra",
+        "right": "Jobbra"
+      }
+    },
+    "controls_corner": {
+      "options": {
+        "left": "Bal felső",
+        "right": "Jobb felső"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Home Assistant nyelve",
+        "en": "English",
+        "hu": "Magyar",
+        "ru": "Русский",
+        "uk": "Українська"
+      }
+    },
+    "message_level": {
+      "options": {
+        "info": "Tájékoztatás",
+        "warning": "Figyelmeztetés",
+        "urgent": "Sürgős"
+      }
+    }
+  },
+  "services": {
+    "show_message": {
+      "name": "Üzenet megjelenítése",
+      "description": "Ideiglenes üzenet a beállított kijelzőn, felébresztés vagy új Cast nélkül.",
+      "fields": {
+        "display": {
+          "name": "Kijelző"
+        },
+        "message": {
+          "name": "Üzenet",
+          "description": "Egyszerű szöveg, legfeljebb 160 karakter. Ne adjon meg érzékeny adatokat."
+        },
+        "level": {
+          "name": "Fontosság"
+        },
+        "duration": {
+          "name": "Időtartam"
+        }
+      }
+    },
+    "clear_message": {
+      "name": "Üzenet törlése",
+      "description": "Az aktuális ideiglenes üzenet törlése a kijelzőn.",
+      "fields": {
+        "display": {
+          "name": "Kijelző"
+        }
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@ import re
 from .const import CONF_PROFILES, CONTROL_DOMAINS, MAX_CONTROLS, VIEW_PATH
 
 DEFAULTS = {
+    "language": "auto",
     "clock_format": "24h", "clock_style": "classic", "layout": "center",
     "show_date": True, "show_weather": True, "show_environment": True,
     "show_astronomy": True, "min_darkness": 3, "max_darkness": 100,
