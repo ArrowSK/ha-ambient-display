@@ -47,7 +47,15 @@
 ## v0.4.0 checkpoint (stacked on unreleased v0.3.0)
 - [x] Opt-in event-driven automatic idle casting, pause/resume, schedule, presence and inhibitors.
 - [x] Bounded retry, stable identity resolution, shared dispatch guard and unload cancellation.
-- [ ] CI passes.
+- [x] v0.4.0 CI passed (3d6e8ec, 42 tests plus browser smoke).
 - [ ] Running-HA restart, options reload, manual controls, scheduling and recovery tested.
 - [ ] Actual media/voice/timers/groups and 72-hour physical stability test passed.
 - [ ] Earlier physical release gates passed; merge/tag after verification.
+
+## v0.5.0 checkpoint (stacked on unreleased v0.4.0)
+- [x] Stable per-display profiles and dedicated Cast views, UI configuration and safe shared defaults.
+- [x] Per-room illumination, visual options, widget visibility and configurable touch controls.
+- [ ] Expanded CI and browser touch-control tests pass.
+- [ ] Running HA setup/options upgrade, per-display profile preview and live Cast routing verified.
+- [ ] Touch controls, actual entity feedback and permission behavior verified on both displays.
+- [ ] Inherited physical qualification and performance gates complete.

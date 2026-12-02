@@ -1,4 +1,10 @@
 # Changelog
+## 0.5.0 (development, unreleased)
+- Independent per-display UI profiles and stable Cast view paths; shared legacy view retained.
+- Room-specific illumination and optional weather, 12/24-hour clock, three styles, alignment, independent widget visibility and darkness curve parameters.
+- Opt-in corner touch controls for lights (including light groups), fans, switches and input booleans with real state feedback and native HA actions.
+- Profile tabs provide browser preview; actual physical touch compatibility remains pending.
+
 ## 0.4.0 (development, unreleased)
 - Opt-in event-driven idle casting and bounded recovery; per-display automatic pause/resume switch.
 - Shared local-time schedule, optional presence and explicit activity inhibitors, conservative off-device protection.

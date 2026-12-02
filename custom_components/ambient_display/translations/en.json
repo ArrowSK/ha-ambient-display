@@ -25,10 +25,34 @@
           "presence": "Require this presence sensor to be on (optional)",
           "inhibit_entities": "Inhibit casting while these entities are not off/idle/standby (optional)"
         }
+      },
+      "profile": {
+        "title": "Personalize {display}",
+        "description": "Configure this display independently. The selected controls can operate real devices from the screen and browser preview. Only enable them on trusted displays. Select up to four entities; use a Home Assistant light group to control an entire room. Unselected weather inherits the shared source; room illumination can inherit, override, or be disabled.",
+        "data": {
+          "clock_format": "Clock format",
+          "clock_style": "Clock style",
+          "layout": "Text alignment",
+          "animation_quality": "Animation quality",
+          "controls_corner": "Control icon corner",
+          "show_date": "Show date",
+          "show_weather": "Show weather text",
+          "show_environment": "Show environmental data",
+          "show_astronomy": "Show astronomy text",
+          "inherit_lux": "Use shared illumination when no room sensor is selected",
+          "enable_controls": "Enable physical touch controls on this display",
+          "min_darkness": "Minimum background opacity (%)",
+          "max_darkness": "Maximum background opacity (%)",
+          "full_lux": "Illuminance for maximum background opacity (lx)",
+          "weather": "Room-specific weather source (optional)",
+          "illuminance": "Room illumination sensor (optional)",
+          "controls": "Control entities (up to four; light group supported)"
+        }
       }
     },
     "error": {
-      "invalid_displays": "Select at least one currently registered Cast display."
+      "invalid_displays": "Select at least one currently registered Cast display.",
+      "invalid_profile": "Select up to four distinct supported controls and a valid opacity range (minimum must not exceed maximum)."
     },
     "abort": {
       "already_configured": "Ambient Display is already configured.",
@@ -61,10 +85,34 @@
           "inhibit_entities": "Inhibit casting while these entities are not off/idle/standby (optional)"
         },
         "description": "Select existing entities; unambiguous sources may be suggested during initial setup. Select the AQI scale documented by your source. Enable modelled AQI only if you permit sharing HA coordinates rounded to 2 decimals with Open-Meteo. One hourly request, free endpoint for eligible non-commercial use; no request with a native AQI selection. Automatic casting only starts during the selected window; it never stops an existing app when the window closes. Configure inhibitors for groups, timers or other activity where available. Manual Start ignores schedule/presence but respects inhibitors."
+      },
+      "profile": {
+        "title": "Personalize {display}",
+        "description": "Configure this display independently. The selected controls can operate real devices from the screen and browser preview. Only enable them on trusted displays. Select up to four entities; use a Home Assistant light group to control an entire room. Unselected weather inherits the shared source; room illumination can inherit, override, or be disabled.",
+        "data": {
+          "clock_format": "Clock format",
+          "clock_style": "Clock style",
+          "layout": "Text alignment",
+          "animation_quality": "Animation quality",
+          "controls_corner": "Control icon corner",
+          "show_date": "Show date",
+          "show_weather": "Show weather text",
+          "show_environment": "Show environmental data",
+          "show_astronomy": "Show astronomy text",
+          "inherit_lux": "Use shared illumination when no room sensor is selected",
+          "enable_controls": "Enable physical touch controls on this display",
+          "min_darkness": "Minimum background opacity (%)",
+          "max_darkness": "Maximum background opacity (%)",
+          "full_lux": "Illuminance for maximum background opacity (lx)",
+          "weather": "Room-specific weather source (optional)",
+          "illuminance": "Room illumination sensor (optional)",
+          "controls": "Control entities (up to four; light group supported)"
+        }
       }
     },
     "error": {
-      "invalid_displays": "Select at least one currently registered Cast display."
+      "invalid_displays": "Select at least one currently registered Cast display.",
+      "invalid_profile": "Select up to four distinct supported controls and a valid opacity range (minimum must not exceed maximum)."
     },
     "abort": {
       "no_displays": "No eligible Google Cast devices found."
