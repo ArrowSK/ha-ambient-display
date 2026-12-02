@@ -9,7 +9,7 @@ from homeassistant.const import CAST_APP_ID_HOMEASSISTANT_LOVELACE
 class SessionTests(unittest.IsolatedAsyncioTestCase):
     def make_manager(self, **settings):
         states = {"media_player.display": SimpleNamespace(entity_id="media_player.display",state="idle",attributes={})}
-        hass = SimpleNamespace(states=SimpleNamespace(get=states.get),
+        hass = SimpleNamespace(loop=SimpleNamespace(time=lambda:100.0),states=SimpleNamespace(get=states.get),
             services=SimpleNamespace(has_service=lambda *a:True,async_call=AsyncMock()))
         entry = SimpleNamespace(async_create_background_task=Mock())
         manager = SessionManager(hass,entry,{"displays":["uid"],"auto_cast":True,**settings})
@@ -67,6 +67,9 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(await m.dispatch("uid",automatic=True,generation=s.generation))
             self.assertEqual(m.hass.services.async_call.call_args.args[2]["entity_id"],"media_player.display")
             context=object()
+            with self.assertRaises(Exception):
+                await m.dispatch("uid",context=context)
+            s.last_request=None
             self.assertTrue(await m.dispatch("uid",context=context))
             self.assertIs(m.hass.services.async_call.call_args.kwargs["context"],context)
             m.cancel(s)

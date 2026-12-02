@@ -38,7 +38,7 @@ class AutoDisplay(SwitchEntity, RestoreEntity):
         await super().async_added_to_hass()
         previous = await self.async_get_last_state()
         self.session.notify = self.async_write_ha_state
-        enabled = self.manager.allowed and (previous is None or previous.state == "on")
+        enabled = self.manager.allowed and (previous is None or previous.state in ("on", "unavailable", "unknown"))
         self.manager.set_enabled(self.session.uid, enabled)
 
     async def async_will_remove_from_hass(self):

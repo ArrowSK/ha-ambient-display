@@ -31,6 +31,7 @@ class Session:
     notify: object = None
     signature: object = None
     generation: int = 0
+    last_request: float | None = None
 
 class SessionManager:
     """One manager per integration entry; no periodic device scan."""
@@ -56,8 +57,9 @@ class SessionManager:
         self.unsub.append(self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self.registry_changed))
         if self.allowed:
             # At most two schedule-boundary callbacks per day (not a polling loop).
-            for raw in set((self.settings.get(CONF_SCHEDULE_START, "00:00:00"),
-                            self.settings.get(CONF_SCHEDULE_END, "00:00:00"))):
+            endpoints = set((self.settings.get(CONF_SCHEDULE_START, "00:00:00"),
+                            self.settings.get(CONF_SCHEDULE_END, "00:00:00")))
+            for raw in endpoints if len(endpoints) > 1 else ():
                 from datetime import time
                 at = time.fromisoformat(raw)
                 self.unsub.append(async_track_time_change(self.hass, self.schedule_changed,
@@ -224,6 +226,12 @@ class SessionManager:
                 self.targets[uid] = found[0]
                 if not self.inhibitors_clear():
                     raise HomeAssistantError("Configured Cast inhibitor is active or unavailable.")
+            session = self.sessions[uid]
+            now = self.hass.loop.time()
+            if session.last_request is not None and now - session.last_request < IDLE_DELAY:
+                if automatic:
+                    return False
+                raise HomeAssistantError("A Cast request was just sent; wait for the display to respond.")
             if not self.hass.services.has_service("cast","show_lovelace_view"):
                 raise HomeAssistantError("Native Google Cast action is unavailable.")
             try:
@@ -235,6 +243,7 @@ class SessionManager:
                 if automatic:
                     return False
                 raise HomeAssistantError("Display is not idle or another app is active. No cast was started.")
+            session.last_request = now
             await self.hass.services.async_call(
                 "cast","show_lovelace_view",
                 {"entity_id":state.entity_id,"dashboard_path":DASHBOARD_PATH,"view_path":VIEW_PATH},
@@ -250,7 +259,7 @@ class SessionManager:
             self.update_status(session,"requesting")
             try:
                 await self.dispatch(session.uid,automatic=True,generation=generation)
-            except HomeAssistantError:
+            except (HomeAssistantError, OSError):
                 _LOGGER.debug("Automatic Cast request failed; bounded backoff applies")
         finally:
             session.task = None
