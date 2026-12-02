@@ -1,0 +1,90 @@
+"""Controlled Home Assistant API tests; no actual Cast calls."""
+import unittest
+from unittest.mock import AsyncMock, Mock, patch
+from types import SimpleNamespace
+from custom_components.ambient_display.session import SessionManager
+from custom_components.ambient_display.const import RETRY_DELAYS
+from homeassistant.const import CAST_APP_ID_HOMEASSISTANT_LOVELACE
+
+class SessionTests(unittest.IsolatedAsyncioTestCase):
+    def make_manager(self, **settings):
+        states = {"media_player.display": SimpleNamespace(entity_id="media_player.display",state="idle",attributes={})}
+        hass = SimpleNamespace(states=SimpleNamespace(get=states.get),
+            services=SimpleNamespace(has_service=lambda *a:True,async_call=AsyncMock()))
+        entry = SimpleNamespace(async_create_background_task=Mock())
+        manager = SessionManager(hass,entry,{"displays":["uid"],"auto_cast":True,**settings})
+        manager.targets={"uid":"media_player.display"}
+        manager.ready=True
+        session=manager.sessions["uid"]
+        session.enabled=True
+        return manager,session,states
+
+    async def test_native_ha_cast_is_never_replaced(self):
+        m,s,states=self.make_manager()
+        states["media_player.display"].state="playing"
+        states["media_player.display"].attributes["app_id"]=CAST_APP_ID_HOMEASSISTANT_LOVELACE
+        self.assertEqual(m.eligibility(s)[0],"ha_cast_active")
+        self.assertFalse(await m.dispatch("uid",automatic=True,generation=s.generation))
+        m.hass.services.async_call.assert_not_called()
+
+    async def test_inhibitor_presence_and_unknown_off(self):
+        m,s,states=self.make_manager(presence="binary_sensor.room",inhibit_entities=["timer.test"])
+        self.assertEqual(m.eligibility(s)[0],"no_presence")
+        states["binary_sensor.room"]=SimpleNamespace(state="on")
+        self.assertEqual(m.eligibility(s)[0],"inhibited")
+        states["timer.test"]=SimpleNamespace(state="idle")
+        self.assertEqual(m.eligibility(s)[0],"eligible")
+        states["media_player.display"].state="off"
+        self.assertEqual(m.eligibility(s)[0],"busy_or_off")
+
+    async def test_event_dwell_cancel_and_retry_exhaustion(self):
+        m,s,states=self.make_manager()
+        with patch("custom_components.ambient_display.session.async_call_later") as later:
+            later.side_effect=lambda *a:Mock()
+            m.evaluate(s)
+            self.assertEqual(later.call_args.args[1],20)
+            old_cancel=s.cancel_timer
+            m.evaluate(s)
+            self.assertEqual(later.call_count,1)
+            states["media_player.display"].state="playing"
+            m.evaluate(s)
+            old_cancel.assert_called_once()
+            self.assertEqual(s.status,"busy_or_off")
+            states["media_player.display"].state="idle"
+            m.evaluate(s)
+            self.assertEqual(s.status,"waiting")
+            m.cancel(s)
+            s.attempts=len(RETRY_DELAYS)+1
+            m.evaluate(s)
+            self.assertEqual(s.status,"retry_exhausted")
+            self.assertIsNone(s.cancel_timer)
+            await m.close()
+
+    async def test_recheck_before_dispatch_and_context(self):
+        m,s,states=self.make_manager()
+        with patch("custom_components.ambient_display.session.get_url",return_value="https://example.invalid"), \
+             patch("custom_components.ambient_display.session.displays",return_value={"uid":("media_player.display","Display")}):
+            self.assertTrue(await m.dispatch("uid",automatic=True,generation=s.generation))
+            self.assertEqual(m.hass.services.async_call.call_args.args[2]["entity_id"],"media_player.display")
+            context=object()
+            self.assertTrue(await m.dispatch("uid",context=context))
+            self.assertIs(m.hass.services.async_call.call_args.kwargs["context"],context)
+            m.cancel(s)
+            self.assertFalse(await m.dispatch("uid",automatic=True,generation=s.generation-1))
+            self.assertEqual(m.hass.services.async_call.call_count,2)
+
+    async def test_pause_invalidates_pending_timer(self):
+        m,s,states=self.make_manager()
+        with patch("custom_components.ambient_display.session.async_call_later",return_value=Mock()) as later:
+            m.evaluate(s)
+            fire=later.call_args.args[2]
+            m.set_enabled("uid",False)
+            fire(None)
+            m.entry.async_create_background_task.assert_not_called()
+            self.assertEqual(s.status,"paused")
+
+    async def test_auto_opt_in_required(self):
+        m,s,_=self.make_manager(auto_cast=False)
+        self.assertEqual(m.eligibility(s)[0],"paused")
+        with self.assertRaises(Exception):
+            m.set_enabled("uid",True)

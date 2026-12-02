@@ -10,11 +10,12 @@ from homeassistant.helpers import entity_registry as er
 from .const import DOMAIN
 from .environment import use_modelled
 from .air_quality import unique_id
+from .session import SessionManager
 
 from .dashboard import register_dashboard, register_static, unregister_dashboard
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.BUTTON, Platform.SENSOR]
+PLATFORMS = [Platform.BUTTON, Platform.SENSOR, Platform.SWITCH]
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     await register_static(hass)
@@ -29,13 +30,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
         settings["modelled_entity"] = registered.entity_id
     try:
-        entry.runtime_data = await register_dashboard(hass, settings)
+        dashboard = await register_dashboard(hass, settings)
+        entry.runtime_data = {"dashboard": dashboard, "sessions": SessionManager(hass, entry, settings)}
     except Exception as err:
         raise ConfigEntryError(f"Unable to register Ambient Display preview: {err}") from err
     try:
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+        entry.runtime_data["sessions"].start()
     except Exception:
-        await unregister_dashboard(hass, *entry.runtime_data)
+        await entry.runtime_data["sessions"].close()
+        await unregister_dashboard(hass, *entry.runtime_data["dashboard"])
         raise
     entry.async_on_unload(entry.add_update_listener(_reload))
     return True
@@ -46,5 +50,6 @@ async def _reload(hass, entry):
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
-    await unregister_dashboard(hass, *entry.runtime_data)
+    await entry.runtime_data["sessions"].close()
+    await unregister_dashboard(hass, *entry.runtime_data["dashboard"])
     return True

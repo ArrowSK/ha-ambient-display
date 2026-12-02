@@ -4,6 +4,8 @@ from homeassistant import config_entries
 from homeassistant.helpers import selector
 
 from .const import (
+    CONF_AUTO_CAST, CONF_ALLOW_WAKE, CONF_INHIBIT, CONF_PRESENCE,
+    CONF_SCHEDULE_START, CONF_SCHEDULE_END,
     CONF_ANIMATION_QUALITY, CONF_AQI, CONF_AQI_SCALE, CONF_DISPLAYS, CONF_ILLUMINANCE,
     CONF_MODELLED_AQI, CONF_MOON, CONF_MOON_AZIMUTH, CONF_MOON_ELEVATION,
     CONF_PM10, CONF_PM25, CONF_SUN, CONF_WEATHER, DOMAIN,
@@ -56,6 +58,17 @@ def form(hass, current=None):
             {"value": "static", "label": "Static (no animation)"},
         ])
     )
+    schema[vol.Required(CONF_AUTO_CAST, default=current.get(CONF_AUTO_CAST, False))] = selector.BooleanSelector()
+    schema[vol.Required(CONF_ALLOW_WAKE, default=current.get(CONF_ALLOW_WAKE, False))] = selector.BooleanSelector()
+    for key in (CONF_SCHEDULE_START, CONF_SCHEDULE_END):
+        schema[vol.Required(key, default=current.get(key, "00:00:00"))] = selector.TimeSelector()
+    if current.get(CONF_PRESENCE):
+        marker = vol.Optional(CONF_PRESENCE, description={"suggested_value": current[CONF_PRESENCE]})
+    else:
+        marker = vol.Optional(CONF_PRESENCE)
+    schema[marker] = selector.EntitySelector(selector.EntitySelectorConfig(domain="binary_sensor"))
+    schema[vol.Optional(CONF_INHIBIT, default=current.get(CONF_INHIBIT, []))] = selector.EntitySelector(
+        selector.EntitySelectorConfig(domain=["binary_sensor", "media_player", "timer", "input_boolean", "switch"], multiple=True))
     return vol.Schema(schema)
 
 def valid(hass, data):

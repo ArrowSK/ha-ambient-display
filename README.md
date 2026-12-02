@@ -2,7 +2,7 @@
 
 A lightweight, Google Cast-powered ambient clock with optional weather and room-light-aware background darkness.
 
-**Status: v0.3.0 development alpha. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. No automatic recasting in this alpha.
+**Status: v0.4.0 development alpha. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
 
 ## Install for testing
 
@@ -13,7 +13,7 @@ A lightweight, Google Cast-powered ambient clock with optional weather and room-
 5. Open the Ambient Display sidebar preview. Press the corresponding Start button in the integration's entities when the display is idle. Use the display's normal controls to leave Cast.
 6. Review [TESTING.md](TESTING.md) and report results, not credentials.
 
-No YAML, extra packages, processes, external APIs or persistent polling by default. Storage-mode dashboard resources are required in v0.1.0. The integration creates its own ephemeral preview and registers only its own frontend resource; it does not edit existing dashboards. Use the standard native Cast transport, which uses Home Assistant's built-in Cast authentication and system user. The full HA frontend is still loaded by native Cast; a lightweight independent receiver is a future investigation, not a feature of this version.
+No YAML, extra packages, processes, external APIs or persistent polling by default. Storage-mode dashboard resources are required. The integration creates its own ephemeral preview and registers only its own frontend resource; it does not edit existing dashboards. Use the standard native Cast transport, which uses Home Assistant's built-in Cast authentication and system user. The full HA frontend is still loaded by native Cast; a lightweight independent receiver is a future investigation, not a feature of this version.
 
 ## Environmental sources
 Native HA weather, Sun, Moon, AQI and particulate sensors are supported. Select the AQI scale documented by the source; unknown scales show a number without category. Unitless PM values are not concentrations. Lunar phase and position are separate; optional elevation/azimuth sensors must report degrees. Missing and expired readings are omitted. HA report times are not guaranteed measurement times.
@@ -25,8 +25,11 @@ The bundled Canvas renderer supports all native HA weather conditions. Solar ele
 
 Choose Automatic (up to 30 FPS, downgrades after sustained slow rendering or late frame delivery), Low (up to 15 FPS), or Static (no animation). The renderer respects device reduced-motion preference, stops when hidden/disconnected, and idle clear skies do not need continuous drawing. These are caps, not measured frame rates. No extra asset downloads or server rendering.
 
+## Automatic display management (experimental)
+Enable automatic casting explicitly in Configure. Each selected display has an Auto switch (pause/resume), and a manual Start button. The switch restores its last state when HA restarts. A local-time window (equal start/end means all day), optional on-state presence sensor and optional inhibitor entities control eligibility. Only known idle/backdrop states are eligible by default; off without a known backdrop requires a separate opt-in (may wake televisions). Wait 20 seconds of reported idle, then make one native Cast request; failed/unconfirmed requests back off for 1, 2, 4, 8 and 15 minutes, then wait for a fresh eligibility cycle. Native HA Cast app is always treated as occupied; it does not identify which dashboard is active. Pausing, schedule exit or inhibitor changes cancel future starts, but do not stop an existing app. Configure a speaker group/timer inhibitor if HA exposes it. Google Assistant, timers and media can be invisible to Cast state; no guarantee of zero interruptions. Manual Start ignores schedule/presence but respects inhibitors and the original idle guard. No periodic scanning or aggressive keepalive.
+
 ## Limitations
-- Only manual idle-device casting, not a permanent ambient replacement. Native Cast dispatch success does not prove that the receiver rendered.
+- Native idle-device casting, optional automatic recovery, not a permanent ambient replacement. Native Cast dispatch success does not prove that the receiver rendered.
 - Speakers and groups are excluded when identifiable. Other video-capable Cast devices may appear; select only intended displays.
 - Shared environmental mapping and animation settings; per-device profiles arrive later.
 - Storage resource and dashboard registry adapters rely on HA implementation details; test compatibility before production use.

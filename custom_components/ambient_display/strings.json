@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Select your displays",
-        "description": "Select existing entities; unambiguous sources may be suggested during initial setup. Select the AQI scale documented by your source. Enable modelled AQI only if you permit sharing HA coordinates rounded to 2 decimals with Open-Meteo. One hourly request, free endpoint for eligible non-commercial use; no request with a native AQI selection.",
+        "description": "Select existing entities; unambiguous sources may be suggested during initial setup. Select the AQI scale documented by your source. Enable modelled AQI only if you permit sharing HA coordinates rounded to 2 decimals with Open-Meteo. One hourly request, free endpoint for eligible non-commercial use; no request with a native AQI selection. Automatic casting only starts during the selected window; it never stops an existing app when the window closes. Configure inhibitors for groups, timers or other activity where available. Manual Start ignores schedule/presence but respects inhibitors.",
         "data": {
           "displays": "Displays",
           "weather": "Weather (optional)",
@@ -17,7 +17,13 @@
           "moon_elevation": "Moon elevation sensor in degrees (optional)",
           "moon_azimuth": "Moon azimuth sensor in degrees (optional)",
           "modelled_aqi": "Use optional Open-Meteo modelled AQI when no AQI sensor is selected",
-          "animation_quality": "Background animation quality (respects reduced motion)"
+          "animation_quality": "Background animation quality (respects reduced motion)",
+          "auto_cast": "Enable automatic idle casting (opt-in)",
+          "allow_wake": "Allow automatic casting to off devices without a known backdrop (may wake TVs)",
+          "schedule_start": "Automatic casting window starts (HA local time)",
+          "schedule_end": "Automatic casting window ends (equal times = all day)",
+          "presence": "Require this presence sensor to be on (optional)",
+          "inhibit_entities": "Inhibit casting while these entities are not off/idle/standby (optional)"
         }
       }
     },
@@ -46,9 +52,15 @@
           "moon_elevation": "Moon elevation sensor in degrees (optional)",
           "moon_azimuth": "Moon azimuth sensor in degrees (optional)",
           "modelled_aqi": "Use optional Open-Meteo modelled AQI when no AQI sensor is selected",
-          "animation_quality": "Background animation quality (respects reduced motion)"
+          "animation_quality": "Background animation quality (respects reduced motion)",
+          "auto_cast": "Enable automatic idle casting (opt-in)",
+          "allow_wake": "Allow automatic casting to off devices without a known backdrop (may wake TVs)",
+          "schedule_start": "Automatic casting window starts (HA local time)",
+          "schedule_end": "Automatic casting window ends (equal times = all day)",
+          "presence": "Require this presence sensor to be on (optional)",
+          "inhibit_entities": "Inhibit casting while these entities are not off/idle/standby (optional)"
         },
-        "description": "Select existing entities; unambiguous sources may be suggested during initial setup. Select the AQI scale documented by your source. Enable modelled AQI only if you permit sharing HA coordinates rounded to 2 decimals with Open-Meteo. One hourly request, free endpoint for eligible non-commercial use; no request with a native AQI selection."
+        "description": "Select existing entities; unambiguous sources may be suggested during initial setup. Select the AQI scale documented by your source. Enable modelled AQI only if you permit sharing HA coordinates rounded to 2 decimals with Open-Meteo. One hourly request, free endpoint for eligible non-commercial use; no request with a native AQI selection. Automatic casting only starts during the selected window; it never stops an existing app when the window closes. Configure inhibitors for groups, timers or other activity where available. Manual Start ignores schedule/presence but respects inhibitors."
       }
     },
     "error": {
