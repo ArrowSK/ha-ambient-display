@@ -4,11 +4,11 @@
 <h1 align="center">Ambient Display</h1>
 <p align="center"><strong>Weather-aware ambient screens for Home Assistant</strong></p>
 <p align="center">
-  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/11"><img alt="Development alpha" src="https://img.shields.io/badge/development-v0.6.0%20alpha-orange"></a>
-  <a href="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Adevelop%2Fv0.6.0"><img alt="Development branch CI" src="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml/badge.svg?branch=develop%2Fv0.6.0"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/13"><img alt="Development alpha" src="https://img.shields.io/badge/development-v0.7.0%20alpha-orange"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Adevelop%2Fv0.7.0"><img alt="Development branch CI" src="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml/badge.svg?branch=develop%2Fv0.7.0"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3b82a0"></a>
   <a href="https://hacs.xyz/"><img alt="HACS custom repository planned" src="https://img.shields.io/badge/HACS-custom%20repo%20planned-41BDF5"></a>
-  <a href="https://github.com/ArrowSK/ha-ambient-display/issues/12"><img alt="Hardware validation pending" src="https://img.shields.io/badge/hardware-validation%20pending-lightgrey"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/issues/14"><img alt="Hardware validation pending" src="https://img.shields.io/badge/hardware-validation%20pending-lightgrey"></a>
 </p>
 <p align="center">
   <a href="#features">Features</a> · <a href="#installation">Installation</a> · <a href="#configuration">Configuration</a> · <a href="#compatibility">Compatibility</a> · <a href="#development">Development</a>
@@ -23,7 +23,7 @@
 
 A lightweight, Google Cast-powered ambient clock with optional weather and room-light-aware background darkness.
 
-**Status: v0.6.0 development alpha. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
+**Status: v0.7.0 development alpha. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
 
 ## Installation
 
@@ -73,6 +73,9 @@ This changes only the message state. It never requests a Cast session. To dismis
 
 ### Automatic display management (experimental)
 Enable automatic casting explicitly in Configure. Each selected display has an Auto switch (pause/resume), and a manual Start button. The switch restores its last state when HA restarts. A local-time window (equal start/end means all day), optional on-state presence sensor and optional inhibitor entities control eligibility. Only known idle/backdrop states are eligible by default; off without a known backdrop requires a separate opt-in (may wake televisions). Wait 20 seconds of reported idle, then make one native Cast request; failed/unconfirmed requests back off for 1, 2, 4, 8 and 15 minutes, then wait for a fresh eligibility cycle. Native HA Cast app is always treated as occupied; it does not identify which dashboard is active. Pausing, schedule exit or inhibitor changes cancel future starts, but do not stop an existing app. Configure a speaker group/timer inhibitor if HA exposes it. Google Assistant, timers and media can be invisible to Cast state; no guarantee of zero interruptions. Manual Start ignores schedule/presence but respects inhibitors and the original idle guard. No periodic scanning or aggressive keepalive.
+
+## Diagnostics and resource limits
+Download aggregate-only diagnostics from the integration menu in Home Assistant. The integration does not include entity IDs, device identifiers, names, locations, message content or raw configuration in its diagnostics payload. Review the entire HA-generated diagnostics file before sharing. The custom JavaScript gzip size is checked in CI; actual Pi resource measurements and receiver performance remain pending. See [SECURITY_REVIEW.md](SECURITY_REVIEW.md) and [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Compatibility
 

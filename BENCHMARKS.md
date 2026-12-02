@@ -1,2 +1,11 @@
 # Benchmarks
 No Raspberry Pi or physical receiver measurements have been executed. Record baseline and active CPU, memory, transfer size, and observed clock responsiveness separately. Native HA frontend overhead must be included in receiver measurements. Targets are in REQUIREMENTS.md.
+
+## v0.7.0 reproducible CI checks
+- Gzip custom JS <=150,000 bytes (not total native HA frontend transfer).
+- 1,000 irrelevant HA state updates must cause zero extra selected-content rebuilds in mock test.
+- 100 renderer connect/disconnect cycles must leave zero active animation timers and visibility/motion listeners; this is a lifecycle proxy, not heap profiling.
+- No new Python runtime requirements.
+
+## Physical measurement protocol (not yet run)
+Use the same HA version, hardware and integrations for both phases. Record an idle 30-minute baseline with integration unloaded and a 30-minute sample with two displays, first static then worst-case precipitation, native-only provider, then optional model provider separately. Sample HA Core process/container CPU and RSS using the same measurement method at 30-second intervals; report mean, p95 and incremental difference; repeat 3 times. Do not compare host CPU and process CPU without normalization. Measure receiver frame timing/compositor FPS with supported tooling, if unavailable report unknown. Record network transfer including native frontend, 72h recovery and 168h final soak. Do not share private logs. Targets: <=1 percentage point additional mean Core CPU, <=20 MB incremental RSS, <=30s supported-media recovery; actual values unknown.

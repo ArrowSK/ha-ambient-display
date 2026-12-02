@@ -1,4 +1,10 @@
 # Changelog
+## 0.7.0 (development, unreleased)
+- Protect pre-existing Lovelace resources and message actions; correct stale Cast timer generation handling.
+- Disable touch controls when disconnected, tolerate missing environmental attributes.
+- Skip unrelated HA state updates; add aggregate-only diagnostics.
+- Add compressed asset budget, admin wrapper and lifecycle tests; document review findings and physical benchmark protocol.
+
 ## 0.6.0 (development, unreleased)
 - Per-display read-only sensor widgets and explicit binary warning sources.
 - Opt-in transient messages with bounded expiry and native admin-only show/clear actions.
