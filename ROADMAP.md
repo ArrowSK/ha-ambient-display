@@ -15,12 +15,13 @@
 
 ## v0.1.0 checkpoint
 - [x] Development implementation written.
-- [ ] Automated checks passed on GitHub Actions.
+- [x] Initial compile, metadata and policy CI checks passed (commit cb25330).
+- [ ] Expanded frontend and HA API smoke checks passed on current revision.
 - [ ] Clean installation in HA and device selection verified.
 - [ ] Lenovo Smart Display 10 renders preview through Cast.
 - [ ] Google Nest Hub renders preview through Cast.
 - [ ] Background responds to illuminance without changing foreground.
 - [ ] Active media not interrupted in test.
-- [ ] Unload/reload and dashboard collision tests in HA.
+- [ ] Unload/reload and dashboard collision tests in running HA.
 - [ ] Raspberry Pi 4 baseline and incremental measurements recorded.
 - [ ] Release approval/tag after verification.

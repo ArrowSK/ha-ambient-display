@@ -1,5 +1,5 @@
 # Testing
-Run `python -m unittest discover -s tests -v`, `python -m compileall -q custom_components` and `node --check custom_components/ambient_display/frontend/clock.js`. CI validates metadata and these tests. Unit tests are not physical-device or HA integration tests.
+Run `python -m unittest discover -s tests -v`, `python -m compileall -q custom_components`, `node --check custom_components/ambient_display/frontend/clock.js` and `node --test tests/frontend/clock.test.cjs`. CI validates metadata and these tests. A second job runs adapter smoke tests inside the upstream HA Core 2026.8.1 container, with simulated registry and dashboard objects. This Docker image is for development CI only, not a runtime dependency. Neither unit tests nor smoke tests constitute physical-device or complete running-HA integration tests.
 
 ## Physical checkpoint (not yet run)
 1. Record HA version, display model/firmware, resource mode, Cast reachability (without URL secrets).
