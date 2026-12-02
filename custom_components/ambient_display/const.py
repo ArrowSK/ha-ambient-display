@@ -24,3 +24,12 @@ CONF_MODELLED_AQI = "modelled_aqi"
 MODELLED_SOURCE = "Open-Meteo / CAMS (modelled)"
 
 CONF_ANIMATION_QUALITY = "animation_quality"
+
+CONF_AUTO_CAST = "auto_cast"
+CONF_SCHEDULE_START = "schedule_start"
+CONF_SCHEDULE_END = "schedule_end"
+CONF_PRESENCE = "presence"
+CONF_INHIBIT = "inhibit_entities"
+CONF_ALLOW_WAKE = "allow_wake"
+IDLE_DELAY = 20
+RETRY_DELAYS = (60, 120, 240, 480, 900)

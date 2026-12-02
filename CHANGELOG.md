@@ -1,4 +1,10 @@
 # Changelog
+## 0.4.0 (development, unreleased)
+- Opt-in event-driven idle casting and bounded recovery; per-display automatic pause/resume switch.
+- Shared local-time schedule, optional presence and explicit activity inhibitors, conservative off-device protection.
+- Recheck eligibility before dispatch, cancel pending work on pause/unload, preserve manual Cast guard.
+- No active-app termination, no blind keepalive. Native HA Cast status does not establish dashboard ownership. Physical 72-hour validation pending.
+
 ## 0.3.0 (development, unreleased)
 - Procedural sky and landscape with animated native weather conditions, day/twilight/night gradients and symbolic celestial projection.
 - Independent background opacity retained; automatic, low and static modes; reduced-motion support and hidden/disconnected cleanup.

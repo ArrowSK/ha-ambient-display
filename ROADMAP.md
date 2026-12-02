@@ -40,6 +40,14 @@
 - [x] Procedural local sky, landscape and native weather condition mapping implemented.
 - [x] Solar elevation palette, celestial projection, reduced-motion and adaptive quality implemented.
 - [x] Independent sky opacity, foreground and environmental text preserved.
-- [ ] Expanded CI passes.
+- [x] Expanded v0.3.0 CI passed (4517ef1, 33 tests plus browser smoke).
 - [ ] Browser and physical display rendering, contrast, actual frame rate and resource use verified.
+- [ ] Earlier physical release gates passed; merge/tag after verification.
+
+## v0.4.0 checkpoint (stacked on unreleased v0.3.0)
+- [x] Opt-in event-driven automatic idle casting, pause/resume, schedule, presence and inhibitors.
+- [x] Bounded retry, stable identity resolution, shared dispatch guard and unload cancellation.
+- [ ] CI passes.
+- [ ] Running-HA restart, options reload, manual controls, scheduling and recovery tested.
+- [ ] Actual media/voice/timers/groups and 72-hour physical stability test passed.
 - [ ] Earlier physical release gates passed; merge/tag after verification.

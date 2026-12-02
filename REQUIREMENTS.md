@@ -8,3 +8,5 @@ Targets (not measurements): Pi 4 <=1 percentage point additional average CPU and
 v0.2.0: optional native environmental inputs and setup suggestions, explicit AQI scale, unit preservation, stale/missing suppression, native Sun and Moon data, optional shared Open-Meteo model provider with opt-in and attribution. No mandatory external service or key. Animation/celestial graphical rendering remains v0.3.0.
 
 v0.3.0: local procedural sky/landscape, native weather conditions, solar palette, actual valid angle projection, independent opacity, bounded canvas, adaptive/low/static quality and cleanup; no extra runtime dependency or server work.
+
+v0.4.0: explicit automatic opt-in, 20-second idle dwell, bounded retry, per-display pause, shared local-time launch window/presence/inhibitors, native app protection, no forced stops, unload cancellation, 72-hour physical qualification.
