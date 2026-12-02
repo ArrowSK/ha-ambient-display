@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Select your displays",
+        "description": "Choose discovered Google Cast displays and optional existing weather and illuminance entities. Start casting manually after setup.",
+        "data": {
+          "displays": "Displays",
+          "weather": "Weather (optional)",
+          "illuminance": "Room illumination (optional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_displays": "Select at least one currently registered Cast display."
+    },
+    "abort": {
+      "already_configured": "Ambient Display is already configured.",
+      "no_displays": "No eligible Google Cast devices found. Set up native Google Cast first."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure Ambient Display",
+        "data": {
+          "displays": "Displays",
+          "weather": "Weather (optional)",
+          "illuminance": "Room illumination (optional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_displays": "Select at least one currently registered Cast display."
+    },
+    "abort": {
+      "no_displays": "No eligible Google Cast devices found."
+    }
+  }
+}

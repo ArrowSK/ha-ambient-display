@@ -1,5 +1,26 @@
-# Ambient Display
+# Ambient Display for Home Assistant
 
-A lightweight, community-oriented ambient display integration for Home Assistant.
+A lightweight, Google Cast-powered ambient clock with optional weather and room-light-aware background darkness.
 
-Development in progress. No stable release or hardware compatibility claims yet.
+**Status: v0.1.0 development alpha. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. No automatic recasting in this alpha.
+
+## Install for testing
+
+1. Back up Home Assistant. Use a test instance if possible. Target Core 2026.8 or newer; the first compatibility target is 2026.8.1.
+2. Install the integration from a qualified release (not the development branch) via HACS custom repositories, category Integration, or copy the `custom_components/ambient_display` directory into your config directory and restart. This is a development build until the checkpoint passes.
+3. Set up native Google Cast and ensure your display appears in Home Assistant. Native Cast requires a reachable HTTPS URL with a valid certificate; do not disable authentication or expose the server just for this project. A .local address is insufficient for many Cast devices.
+4. In Settings → Devices & services → Add integration, select Ambient Display. Choose one or more discovered Cast displays by name. Optionally select a weather entity and an illuminance sensor (shared by all displays in this alpha).
+5. Open the Ambient Display sidebar preview. Press the corresponding Start button in the integration's entities when the display is idle. Use the display's normal controls to leave Cast.
+6. Review [TESTING.md](TESTING.md) and report results, not credentials.
+
+No YAML, extra packages, processes, external APIs, or persistent polling. Storage-mode dashboard resources are required in v0.1.0. The integration creates its own ephemeral preview and registers only its own frontend resource; it does not edit existing dashboards. Use the standard native Cast transport, which uses Home Assistant's built-in Cast authentication and system user. The full HA frontend is still loaded by native Cast; a lightweight independent receiver is a future investigation, not a feature of this version.
+
+## Limitations
+- Only manual idle-device casting, not a permanent ambient replacement. Native Cast dispatch success does not prove that the receiver rendered.
+- Speakers and groups are excluded when identifiable. Other video-capable Cast devices may appear; select only intended displays.
+- One shared optional weather and lux mapping. Animated weather, AQI, moon and per-device appearance arrive in later milestones.
+- Storage resource and dashboard registry adapters rely on HA implementation details; test compatibility before production use.
+- No physical backlight changes. Clock contrast is independent of background darkness.
+- No telemetry. No secrets or personal configuration in the repository.
+
+See [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md) and [COMPATIBILITY.md](COMPATIBILITY.md).

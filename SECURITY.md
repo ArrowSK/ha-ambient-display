@@ -1,0 +1,4 @@
+# Security
+Report suspected vulnerabilities privately through GitHub private vulnerability reporting if enabled; otherwise open a minimal issue requesting a private contact, without exploit details, logs or credentials. Do not publish HA tokens, URLs containing credentials, identifiers or addresses.
+
+No new authentication bypass or state endpoint. Native HA Cast uses its existing authenticated receiver and system user, whose permissions are governed by HA. Use only a properly secured HA instance and trusted physical displays. The only new HTTP route serves public static JavaScript. No developer telemetry, automatic recasting or third-party API calls in v0.1.0. The idle guard is conservative but cannot guarantee detection of all Google Assistant, alarm or timer activity. Do not treat it as a safety-critical control.

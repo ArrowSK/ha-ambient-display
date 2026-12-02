@@ -1,0 +1,26 @@
+# Roadmap to v1.0.0
+
+| Version | Scope | Exit checkpoint |
+|---|---|---|
+| 0.1.0 | Core, discovery, native Cast, clock, optional weather/lux | CI passes; both reference displays render clock without IP entry; secure setup and initial benchmarks |
+| 0.2.0 | Environmental providers, AQI, sun/moon | Entity discovery and missing/stale/units tests; no mandatory API key |
+| 0.3.0 | Procedural weather and celestial rendering | Both displays render smoothly with reduced-motion mode |
+| 0.4.0 | Session lifecycle, controlled recovery, schedules | 72-hour test; no unwanted media interruption |
+| 0.5.0 | Per-display profiles, configuration and preview | UI-only setup and independent settings |
+| 0.6.0 | Widgets, warnings, controls and automation actions | Feature complete |
+| 0.7.0 | Security and performance | Pi 4 resource budget and security review |
+| 0.8.0 | Community beta | Independent installation and compatibility feedback |
+| 0.9.0 | Release candidate | 168-hour stability, rollback, no critical/high issues |
+| 1.0.0 | Stable release | All release gates; submit to applicable distribution catalog |
+
+## v0.1.0 checkpoint
+- [x] Development implementation written.
+- [ ] Automated checks passed on GitHub Actions.
+- [ ] Clean installation in HA and device selection verified.
+- [ ] Lenovo Smart Display 10 renders preview through Cast.
+- [ ] Google Nest Hub renders preview through Cast.
+- [ ] Background responds to illuminance without changing foreground.
+- [ ] Active media not interrupted in test.
+- [ ] Unload/reload and dashboard collision tests in HA.
+- [ ] Raspberry Pi 4 baseline and incremental measurements recorded.
+- [ ] Release approval/tag after verification.
