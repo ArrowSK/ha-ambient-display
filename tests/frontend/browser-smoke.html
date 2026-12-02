@@ -88,6 +88,11 @@
     check(root.querySelector(".control").disabled,"disconnected HA disables controls");
     controlState.connected=true;card.hass=controlState;
     check(!root.querySelector(".control").disabled,"connected HA restores controls");
+    for(const [language,expected] of [["hu","Havas"],["ru","Снег"],["uk","Сніг"],["en","snowy"]]){
+      card.setConfig({...card._config,language});
+      card.hass=controlState;
+      check(root.querySelector(".weather").textContent.includes(expected),"language "+language);
+    }
     card.remove();
     check(card._pending.size===0,"pending controls cleaned up");
     check(card._renderer.timer===null&&!card._renderer.active,"disconnection cleanup");

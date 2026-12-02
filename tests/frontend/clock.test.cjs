@@ -112,3 +112,18 @@ test("unrelated HA updates skip work; configured values and minute refresh still
   assert.equal(updates,2);
   card.disconnectedCallback();
 });
+
+test("four display languages, explicit override and English fallback",()=>{
+  const {card,elements}=mount();
+  const data=hass("0","sunny");
+  for(const [language,expected] of [["en","sunny"],["hu","Napos"],["ru","Солнечно"],["uk","Сонячно"]]){
+    card.setConfig({time_zone:"UTC",language,weather:"weather.home"});
+    card.hass=data;
+    assert.equal(elements.get(".weather").textContent,"12 °C · "+expected);
+  }
+  card.setConfig({time_zone:"UTC",language:"auto",weather:"weather.home"});
+  card.hass={...data,language:"uk-UA"};
+  assert.match(elements.get(".weather").textContent,/Сонячно/);
+  card.hass={...data,language:"de-DE"};
+  assert.match(elements.get(".weather").textContent,/sunny/);
+});

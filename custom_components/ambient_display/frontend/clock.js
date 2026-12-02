@@ -17,12 +17,20 @@ function usable(s,hours) {
   return ts ? freshTime(ts,hours) : true;
 }
 function setText(element,value){if(element.textContent!==value)element.textContent=value;}
-function aqiLabel(n,scale) {
+const DISPLAY_TEXT={"en":{"clear-night":"clear night","sunny":"sunny","partlycloudy":"partly cloudy","cloudy":"cloudy","fog":"fog","hail":"hail","lightning":"lightning","lightning-rainy":"thunderstorm with rain","pouring":"pouring","rainy":"rainy","snowy":"snowy","snowy-rainy":"snow and rain","windy":"windy","windy-variant":"windy and cloudy","exceptional":"exceptional","unknown":"unknown","new_moon":"new moon","waxing_crescent":"waxing crescent","first_quarter":"first quarter","waxing_gibbous":"waxing gibbous","full_moon":"full moon","waning_gibbous":"waning gibbous","last_quarter":"last quarter","waning_crescent":"waning crescent","US AQI":"US AQI","European AQI":"European AQI","Universal AQI":"Universal AQI","AQI (scale unspecified)":"AQI (scale unspecified)","Good":"Good","Moderate":"Moderate","Unhealthy for sensitive groups":"Unhealthy for sensitive groups","Unhealthy":"Unhealthy","Very unhealthy":"Very unhealthy","Hazardous":"Hazardous","Fair":"Fair","Poor":"Poor","Very poor":"Very poor","Extremely poor":"Extremely poor","modelled":"modelled","unitless":"unitless","Humidity":"Humidity","Wind":"Wind","Sun":"Sun","Moon":"Moon","elevation":"elevation","azimuth":"azimuth","on":"on","off":"off","unavailable":"unavailable","Room controls":"Room controls","Requesting":"Requesting","No state confirmation; check the device.":"No state confirmation; check the device.","Control failed or not permitted.":"Control failed or not permitted.","Air quality":"Air quality"},"hu":{"clear-night":"Derült éjszaka","sunny":"Napos","partlycloudy":"Részben felhős","cloudy":"Felhős","fog":"Köd","hail":"Jégeső","lightning":"Zivatar","lightning-rainy":"Zivatar esővel","pouring":"Szakadó eső","rainy":"Esős","snowy":"Havas","snowy-rainy":"Havas eső","windy":"Szeles","windy-variant":"Szeles, felhős","exceptional":"Rendkívüli időjárás","unknown":"Ismeretlen","new_moon":"Újhold","waxing_crescent":"Növekvő holdsarló","first_quarter":"Első negyed","waxing_gibbous":"Növekvő domború hold","full_moon":"Telihold","waning_gibbous":"Fogyó domború hold","last_quarter":"Utolsó negyed","waning_crescent":"Fogyó holdsarló","US AQI":"US AQI","European AQI":"Európai AQI","Universal AQI":"Univerzális AQI","AQI (scale unspecified)":"AQI (ismeretlen skála)","Good":"Jó","Moderate":"Mérsékelt","Unhealthy for sensitive groups":"Érzékeny csoportoknak egészségtelen","Unhealthy":"Egészségtelen","Very unhealthy":"Nagyon egészségtelen","Hazardous":"Veszélyes","Fair":"Elfogadható","Poor":"Rossz","Very poor":"Nagyon rossz","Extremely poor":"Rendkívül rossz","modelled":"modellezett","unitless":"mértékegység nélkül","Humidity":"Páratartalom","Wind":"Szél","Sun":"Nap","Moon":"Hold","elevation":"magasság","azimuth":"azimut","on":"be","off":"ki","unavailable":"nem elérhető","Room controls":"Helyiség vezérlése","Requesting":"Kérés","No state confirmation; check the device.":"Nincs állapot-visszajelzés; ellenőrizze az eszközt.","Control failed or not permitted.":"A vezérlés sikertelen vagy nem engedélyezett.","Air quality":"Levegőminőség"},"ru":{"clear-night":"Ясная ночь","sunny":"Солнечно","partlycloudy":"Переменная облачность","cloudy":"Облачно","fog":"Туман","hail":"Град","lightning":"Гроза","lightning-rainy":"Гроза с дождём","pouring":"Ливень","rainy":"Дождь","snowy":"Снег","snowy-rainy":"Снег с дождём","windy":"Ветрено","windy-variant":"Ветрено и облачно","exceptional":"Необычные погодные условия","unknown":"Неизвестно","new_moon":"Новолуние","waxing_crescent":"Растущий серп","first_quarter":"Первая четверть","waxing_gibbous":"Растущая Луна","full_moon":"Полнолуние","waning_gibbous":"Убывающая Луна","last_quarter":"Последняя четверть","waning_crescent":"Убывающий серп","US AQI":"US AQI","European AQI":"Европейский AQI","Universal AQI":"Универсальный AQI","AQI (scale unspecified)":"AQI (шкала не указана)","Good":"Хорошо","Moderate":"Умеренно","Unhealthy for sensitive groups":"Вредно для чувствительных групп","Unhealthy":"Вредно","Very unhealthy":"Очень вредно","Hazardous":"Опасно","Fair":"Приемлемо","Poor":"Плохо","Very poor":"Очень плохо","Extremely poor":"Крайне плохо","modelled":"модельный","unitless":"без единиц","Humidity":"Влажность","Wind":"Ветер","Sun":"Солнце","Moon":"Луна","elevation":"высота","azimuth":"азимут","on":"вкл.","off":"выкл.","unavailable":"недоступно","Room controls":"Управление комнатой","Requesting":"Запрос","No state confirmation; check the device.":"Нет подтверждения состояния; проверьте устройство.","Control failed or not permitted.":"Ошибка управления или недостаточно прав.","Air quality":"Качество воздуха"},"uk":{"clear-night":"Ясна ніч","sunny":"Сонячно","partlycloudy":"Мінлива хмарність","cloudy":"Хмарно","fog":"Туман","hail":"Град","lightning":"Гроза","lightning-rainy":"Гроза з дощем","pouring":"Злива","rainy":"Дощ","snowy":"Сніг","snowy-rainy":"Сніг із дощем","windy":"Вітряно","windy-variant":"Вітряно та хмарно","exceptional":"Незвичайні погодні умови","unknown":"Невідомо","new_moon":"Молодик","waxing_crescent":"Зростаючий серп","first_quarter":"Перша чверть","waxing_gibbous":"Зростаючий Місяць","full_moon":"Повня","waning_gibbous":"Спадний Місяць","last_quarter":"Остання чверть","waning_crescent":"Спадний серп","US AQI":"US AQI","European AQI":"Європейський AQI","Universal AQI":"Універсальний AQI","AQI (scale unspecified)":"AQI (шкалу не вказано)","Good":"Добре","Moderate":"Помірно","Unhealthy for sensitive groups":"Шкідливо для чутливих груп","Unhealthy":"Шкідливо","Very unhealthy":"Дуже шкідливо","Hazardous":"Небезпечно","Fair":"Прийнятно","Poor":"Погано","Very poor":"Дуже погано","Extremely poor":"Вкрай погано","modelled":"модельний","unitless":"без одиниць","Humidity":"Вологість","Wind":"Вітер","Sun":"Сонце","Moon":"Місяць","elevation":"висота","azimuth":"азимут","on":"увімк.","off":"вимк.","unavailable":"недоступно","Room controls":"Керування кімнатою","Requesting":"Запит","No state confirmation; check the device.":"Немає підтвердження стану; перевірте пристрій.","Control failed or not permitted.":"Помилка керування або недостатньо прав.","Air quality":"Якість повітря"}};
+function displayLanguage(config,hass){
+  const chosen=config&&config.language;
+  const raw=chosen&&chosen!=="auto"?chosen:(hass&&hass.language)||(typeof navigator!=="undefined"?navigator.language:"en");
+  const code=String(raw).toLowerCase().split(/[-_]/)[0];
+  return Object.prototype.hasOwnProperty.call(DISPLAY_TEXT,code)?code:"en";
+}
+function tr(key,lang="en"){return (DISPLAY_TEXT[lang]||DISPLAY_TEXT.en)[key]||DISPLAY_TEXT.en[key]||key;}
+function aqiLabel(n,scale,lang="en") {
   const labels={us:"US AQI",european:"European AQI",universal:"Universal AQI",unknown:"AQI (scale unspecified)"};
   let category="";
   if(scale==="us") category=n<=50?"Good":n<=100?"Moderate":n<=150?"Unhealthy for sensitive groups":n<=200?"Unhealthy":n<=300?"Very unhealthy":"Hazardous";
   if(scale==="european") category=n<=20?"Good":n<=40?"Fair":n<=60?"Moderate":n<=80?"Poor":n<=100?"Very poor":"Extremely poor";
-  return (labels[scale]||labels.unknown)+" "+rounded(n)+(category?" · "+category:"");
+  return tr(labels[scale]||labels.unknown,lang)+" "+rounded(n)+(category?" · "+tr(category,lang):"");
 }
 
 /* Atmospheric renderer: procedural, local, bounded canvas work. */
@@ -452,7 +460,7 @@ class AmbientDisplayClock extends HTMLElement {
   disconnectedCallback() { clearTimeout(this._timer); this._renderer.disconnect(); this._clearPending(); clearTimeout(this._messageTimer); this._messageTimer=null; }
   _formatKey() {
     const hass=this._hass||{}, config=this._config||{};
-    return (hass.language||navigator.language)+"|"+(config.time_zone||(hass.config||{}).time_zone||"")+"|"+(config.clock_format==="12h"?"12h":"24h");
+    return (config.language&&config.language!=="auto"?displayLanguage(config,hass):(hass.language||navigator.language))+"|"+(config.time_zone||(hass.config||{}).time_zone||"")+"|"+(config.clock_format==="12h"?"12h":"24h");
   }
   _tick() {
     clearTimeout(this._timer);
@@ -469,8 +477,11 @@ class AmbientDisplayClock extends HTMLElement {
     if(this._hass) this._update();
     if(this.isConnected) this._timer=setTimeout(()=>this._tick(),60000-(Date.now()%60000)+50);
   }
+  _language(){return displayLanguage(this._config,this._hass);}
   _update() {
     if(!this._config || !this._hass) return;
+    const lang=this._language();
+    if(this._controls.setAttribute)this._controls.setAttribute("aria-label",tr("Room controls",lang));
     this._fingerprint=stateFingerprint(this._hass,this._relevant);
     this._service=this._hass.callService;
     const states=this._hass.states||{};
@@ -479,7 +490,7 @@ class AmbientDisplayClock extends HTMLElement {
     if(usable(w, 6)) {
       const t=(w.attributes||{}).temperature;
       const unit=(w.attributes||{}).temperature_unit || (((this._hass.config||{}).unit_system||{}).temperature) || "";
-      const condition=w.state.replace(/-/g," ");
+      const condition=tr(w.state==="partly-cloudy"?"partlycloudy":w.state,lang);
       weather=(typeof t==="number" && Number.isFinite(t) ? t+(unit?" "+unit:"")+" · " : "")+condition;
     }
     if(this._weather.textContent!==weather) this._weather.textContent=weather;
@@ -510,19 +521,19 @@ class AmbientDisplayClock extends HTMLElement {
     }
   }
   _updateEnvironment(states) {
-    const c=this._config;
+    const c=this._config,lang=this._language();
     const native=states[c.aqi];
     const air=[], sky=[];
     const model=c.aqi ? null : states[c.modelled_entity];
     const m=usable(model,2) && model.attributes && freshTime(model.attributes.observed_at,2) ? model : null;
     let attribution="";
     const a=usable(native,6)?numeric(native.state):null;
-    if(a!==null && a>=0) air.push(aqiLabel(a,c.aqi_scale||"unknown"));
+    if(a!==null && a>=0) air.push(aqiLabel(a,c.aqi_scale||"unknown",lang));
     if(m) {
       const v=numeric(m.state);
       if(v!==null && v>=0) {
-        air.push(aqiLabel(v,"european")+" (modelled)");
-        attribution="Air quality: Open-Meteo (CC BY 4.0) / CAMS ENSEMBLE";
+        air.push(aqiLabel(v,"european",lang)+" ("+tr("modelled",lang)+")");
+        attribution=tr("Air quality",lang)+": Open-Meteo (CC BY 4.0) / CAMS ENSEMBLE";
       }
     }
     for(const [key,name,attr] of [["pm25","PM2.5","pm25_ug_m3"],["pm10","PM10","pm10_ug_m3"]]) {
@@ -532,33 +543,33 @@ class AmbientDisplayClock extends HTMLElement {
         const unit=String((selected.attributes||{}).unit_of_measurement||"").replace(/μ/g,"µ");
         if(["µg/m³","ug/m³","µg/m3","ug/m3"].includes(unit)) air.push(name+" "+rounded(val)+" µg/m³");
         else if(["mg/m³","mg/m3"].includes(unit)) air.push(name+" "+rounded(val*1000)+" µg/m³");
-        else if(!unit || unit.toLowerCase()==="aqi") air.push(name+" "+rounded(val)+(unit?" (AQI)":" (unitless)"));
+        else if(!unit || unit.toLowerCase()==="aqi") air.push(name+" "+rounded(val)+(unit?" (AQI)":" ("+tr("unitless",lang)+")"));
         else air.push(name+" "+rounded(val)+" "+unit);
       } else if(!c[key] && m) {
         const v=numeric(m.attributes[attr]);
-        if(v!==null && v>=0) air.push(name+" "+rounded(v)+" µg/m³ (modelled)");
+        if(v!==null && v>=0) air.push(name+" "+rounded(v)+" µg/m³ ("+tr("modelled",lang)+")");
       }
     }
     const w=states[c.weather];
     if(usable(w,6)) {
       const h=numeric((w.attributes||{}).humidity);
-      if(h!==null && h>=0 && h<=100) air.push("Humidity "+rounded(h)+"%");
+      if(h!==null && h>=0 && h<=100) air.push(tr("Humidity",lang)+" "+rounded(h)+"%");
       const wind=numeric((w.attributes||{}).wind_speed), unit=(w.attributes||{}).wind_speed_unit;
-      if(wind!==null && wind>=0 && unit) air.push("Wind "+rounded(wind)+" "+unit);
+      if(wind!==null && wind>=0 && unit) air.push(tr("Wind",lang)+" "+rounded(wind)+" "+unit);
     }
     const sun=states[c.sun];
     if(usable(sun,1)) {
       const e=angle((sun.attributes||{}).elevation,-90,90), az=angle((sun.attributes||{}).azimuth,0,360);
-      if(e!==null) sky.push("Sun "+rounded(e)+"° elevation"+(az!==null?", "+rounded(az)+"° azimuth":""));
+      if(e!==null) sky.push(tr("Sun",lang)+" "+rounded(e)+"° "+tr("elevation",lang)+(az!==null?", "+rounded(az)+"° "+tr("azimuth",lang):""));
     }
     const moon=states[c.moon];
     const phases=["new_moon","waxing_crescent","first_quarter","waxing_gibbous","full_moon","waning_gibbous","last_quarter","waning_crescent"];
-    if(usable(moon,36) && phases.includes(moon.state)) sky.push("Moon: "+moon.state.replace(/_/g," "));
+    if(usable(moon,36) && phases.includes(moon.state)) sky.push(tr("Moon",lang)+": "+tr(moon.state,lang));
     const me=states[c.moon_elevation], ma=states[c.moon_azimuth];
     const degree=s=>s && s.attributes && s.attributes.unit_of_measurement==="°";
     const e=usable(me,2)&&degree(me)?angle(me.state,-90,90):null;
     const az=usable(ma,2)&&degree(ma)?angle(ma.state,0,360):null;
-    if(e!==null || az!==null) sky.push("Moon "+[e!==null?rounded(e)+"° elevation":"",az!==null?rounded(az)+"° azimuth":""].filter(Boolean).join(", "));
+    if(e!==null || az!==null) sky.push(tr("Moon",lang)+" "+[e!==null?rounded(e)+"° "+tr("elevation",lang):"",az!==null?rounded(az)+"° "+tr("azimuth",lang):""].filter(Boolean).join(", "));
     setText(this._environment,air.join(" · "));
     setText(this._astronomy,sky.join(" · "));
     setText(this._attribution,attribution);
@@ -607,7 +618,7 @@ class AmbientDisplayClock extends HTMLElement {
         this._controlStatus.textContent="";
       }
       const name=state&&state.attributes&&state.attributes.friendly_name||entity;
-      button.title=name+" · "+(valid?state.state:"unavailable");
+      button.title=name+" · "+tr(valid?state.state:"unavailable",this._language());
       button.setAttribute("aria-label",button.title);
       button.setAttribute("aria-pressed",valid&&state.state==="on"?"true":"false");
       button.disabled=!valid||this._pending.has(entity)||!this._hass||this._hass.connected===false||typeof this._hass.callService!=="function";
@@ -621,11 +632,11 @@ class AmbientDisplayClock extends HTMLElement {
     const pending={target,sent:false,timer:null};
     this._pending.set(entity,pending);
     button.disabled=true;
-    this._controlStatus.textContent="Requesting "+target+"…";
+    this._controlStatus.textContent=tr("Requesting",this._language())+" "+tr(target,this._language())+"…";
     pending.timer=setTimeout(()=>{
       if(this._pending.get(entity)!==pending)return;
       this._pending.delete(entity);
-      this._controlStatus.textContent="No state confirmation; check the device.";
+      this._controlStatus.textContent=tr("No state confirmation; check the device.",this._language());
       this._updateControls();
     },10000);
     try {
@@ -637,7 +648,7 @@ class AmbientDisplayClock extends HTMLElement {
     } catch(error) {
       if(this._pending.get(entity)!==pending)return;
       clearTimeout(pending.timer);this._pending.delete(entity);
-      this._controlStatus.textContent="Control failed or not permitted.";
+      this._controlStatus.textContent=tr("Control failed or not permitted.",this._language());
       this._updateControls();
     }
   }
