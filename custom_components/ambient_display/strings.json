@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Select your displays",
-        "description": "Select existing entities; unambiguous sources may be suggested during initial setup. Select the AQI scale documented by your source.",
+        "description": "Select existing entities; unambiguous sources may be suggested during initial setup. Select the AQI scale documented by your source. Enable modelled AQI only if you permit sharing HA coordinates rounded to 2 decimals with Open-Meteo. One hourly request, free endpoint for eligible non-commercial use; no request with a native AQI selection.",
         "data": {
           "displays": "Displays",
           "weather": "Weather (optional)",
@@ -15,7 +15,8 @@
           "sun": "Sun (optional)",
           "moon": "Moon phase sensor (optional)",
           "moon_elevation": "Moon elevation sensor in degrees (optional)",
-          "moon_azimuth": "Moon azimuth sensor in degrees (optional)"
+          "moon_azimuth": "Moon azimuth sensor in degrees (optional)",
+          "modelled_aqi": "Use optional Open-Meteo modelled AQI when no AQI sensor is selected"
         }
       }
     },
@@ -42,9 +43,10 @@
           "sun": "Sun (optional)",
           "moon": "Moon phase sensor (optional)",
           "moon_elevation": "Moon elevation sensor in degrees (optional)",
-          "moon_azimuth": "Moon azimuth sensor in degrees (optional)"
+          "moon_azimuth": "Moon azimuth sensor in degrees (optional)",
+          "modelled_aqi": "Use optional Open-Meteo modelled AQI when no AQI sensor is selected"
         },
-        "description": "Select existing entities; unambiguous sources may be suggested during initial setup. Select the AQI scale documented by your source."
+        "description": "Select existing entities; unambiguous sources may be suggested during initial setup. Select the AQI scale documented by your source. Enable modelled AQI only if you permit sharing HA coordinates rounded to 2 decimals with Open-Meteo. One hourly request, free endpoint for eligible non-commercial use; no request with a native AQI selection."
       }
     },
     "error": {

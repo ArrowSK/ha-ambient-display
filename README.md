@@ -13,10 +13,12 @@ A lightweight, Google Cast-powered ambient clock with optional weather and room-
 5. Open the Ambient Display sidebar preview. Press the corresponding Start button in the integration's entities when the display is idle. Use the display's normal controls to leave Cast.
 6. Review [TESTING.md](TESTING.md) and report results, not credentials.
 
-No YAML, extra packages, processes, external APIs, or persistent polling. Storage-mode dashboard resources are required in v0.1.0. The integration creates its own ephemeral preview and registers only its own frontend resource; it does not edit existing dashboards. Use the standard native Cast transport, which uses Home Assistant's built-in Cast authentication and system user. The full HA frontend is still loaded by native Cast; a lightweight independent receiver is a future investigation, not a feature of this version.
+No YAML, extra packages, processes, external APIs or persistent polling by default. Storage-mode dashboard resources are required in v0.1.0. The integration creates its own ephemeral preview and registers only its own frontend resource; it does not edit existing dashboards. Use the standard native Cast transport, which uses Home Assistant's built-in Cast authentication and system user. The full HA frontend is still loaded by native Cast; a lightweight independent receiver is a future investigation, not a feature of this version.
 
 ## Environmental sources
 Native HA weather, Sun, Moon, AQI and particulate sensors are supported. Select the AQI scale documented by the source; unknown scales show a number without category. Unitless PM values are not concentrations. Lunar phase and position are separate; optional elevation/azimuth sensors must report degrees. Missing and expired readings are omitted. HA report times are not guaranteed measurement times.
+
+Optional Open-Meteo / CAMS modelled European AQI and PM concentrations are available only when explicitly enabled and no native AQI is selected. One shared hourly fetch; no API key for eligible non-commercial use. Sends HA latitude/longitude rounded to 2 decimals to Open-Meteo. No device identifiers are sent. Data attribution: Open-Meteo (CC BY 4.0), CAMS ENSEMBLE / Copernicus. See https://open-meteo.com/en/docs/air-quality-api and https://open-meteo.com/en/terms. Disable this option if ineligible or location sharing is unwanted. Model time must be within 2 hours.
 
 ## Limitations
 - Only manual idle-device casting, not a permanent ambient replacement. Native Cast dispatch success does not prove that the receiver rendered.

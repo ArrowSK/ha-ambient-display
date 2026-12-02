@@ -102,9 +102,19 @@ class AmbientDisplayClock extends HTMLElement {
     const c=this._config;
     const native=states[c.aqi];
     const air=[], sky=[];
+    const model=c.aqi ? null : states[c.modelled_entity];
+    const m=usable(model,2) && model.attributes && freshTime(model.attributes.observed_at,2) ? model : null;
+    let attribution="";
     const a=usable(native,6)?numeric(native.state):null;
     if(a!==null && a>=0) air.push(aqiLabel(a,c.aqi_scale||"unknown"));
-    for(const [key,name] of [["pm25","PM2.5"],["pm10","PM10"]]) {
+    if(m) {
+      const v=numeric(m.state);
+      if(v!==null && v>=0) {
+        air.push(aqiLabel(v,"european")+" (modelled)");
+        attribution="Air quality: Open-Meteo (CC BY 4.0) / CAMS ENSEMBLE";
+      }
+    }
+    for(const [key,name,attr] of [["pm25","PM2.5","pm25_ug_m3"],["pm10","PM10","pm10_ug_m3"]]) {
       const selected=states[c[key]];
       const val=usable(selected,6)?numeric(selected.state):null;
       if(val!==null && val>=0) {
@@ -113,6 +123,9 @@ class AmbientDisplayClock extends HTMLElement {
         else if(["mg/m³","mg/m3"].includes(unit)) air.push(name+" "+rounded(val*1000)+" µg/m³");
         else if(!unit || unit.toLowerCase()==="aqi") air.push(name+" "+rounded(val)+(unit?" (AQI)":" (unitless)"));
         else air.push(name+" "+rounded(val)+" "+unit);
+      } else if(!c[key] && m) {
+        const v=numeric(m.attributes[attr]);
+        if(v!==null && v>=0) air.push(name+" "+rounded(v)+" µg/m³ (modelled)");
       }
     }
     const w=states[c.weather];
@@ -137,6 +150,7 @@ class AmbientDisplayClock extends HTMLElement {
     if(e!==null || az!==null) sky.push("Moon "+[e!==null?rounded(e)+"° elevation":"",az!==null?rounded(az)+"° azimuth":""].filter(Boolean).join(", "));
     setText(this._environment,air.join(" · "));
     setText(this._astronomy,sky.join(" · "));
+    setText(this._attribution,attribution);
   }
   getCardSize(){return 6;}
   static getStubConfig(){return {};}

@@ -13,7 +13,7 @@ from .const import CONF_AQI_SCALE, ENVIRONMENT_KEYS, DASHBOARD_PATH, ICON, RESOU
 
 def configuration(settings, timezone):
     card = {"type": "custom:ambient-display-clock", "time_zone": timezone}
-    for key in (*ENVIRONMENT_KEYS, CONF_AQI_SCALE):
+    for key in (*ENVIRONMENT_KEYS, CONF_AQI_SCALE, "modelled_entity"):
         if settings.get(key):
             card[key] = settings[key]
     return {"title": "Ambient Display", "views": [

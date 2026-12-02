@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 import unittest
-from custom_components.ambient_display.environment import candidates, suggestions
+from custom_components.ambient_display.environment import candidates, suggestions, use_modelled
 from custom_components.ambient_display.dashboard import configuration
 
 def state(entity_id, **attributes):
@@ -24,3 +24,8 @@ class EnvironmentTests(unittest.TestCase):
         card = configuration({"aqi":"sensor.aqi","moon":"sensor.moon","sun":"sun.sun","aqi_scale":"us"}, "UTC")["views"][0]["cards"][0]
         self.assertEqual(card["aqi_scale"],"us")
         self.assertEqual(card["moon"],"sensor.moon")
+
+    def test_provider_explicit_opt_in_and_native_precedence(self):
+        self.assertFalse(use_modelled({}))
+        self.assertFalse(use_modelled({"modelled_aqi": True, "aqi": "sensor.native"}))
+        self.assertTrue(use_modelled({"modelled_aqi": True}))

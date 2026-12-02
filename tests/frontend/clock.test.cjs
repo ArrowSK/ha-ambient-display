@@ -73,3 +73,22 @@ test("stale, invalid and unknown-scale data are not misrepresented",()=>{
   assert.equal(elements.get(".environment").textContent,"AQI (scale unspecified) 60");
   assert.equal(elements.get(".astronomy").textContent,"");
 });
+
+test("modelled attribution, freshness and native precedence",()=>{
+  const {card,elements}=mount();
+  const model={state:"35",attributes:{observed_at:new Date().toISOString(),pm25_ug_m3:12,pm10_ug_m3:null}};
+  const data={...hass("0","sunny"),states:{"sensor.model":model,"sensor.native":{state:"unavailable",attributes:{}}}};
+  card.setConfig({time_zone:"UTC",modelled_entity:"sensor.model"});
+  card.hass=data;
+  assert.match(elements.get(".environment").textContent,/European AQI 35 · Fair \(modelled\)/);
+  assert.match(elements.get(".environment").textContent,/PM2\.5 12 µg\/m³ \(modelled\)/);
+  assert.doesNotMatch(elements.get(".environment").textContent,/PM10/);
+  assert.match(elements.get(".attribution").textContent,/Open-Meteo.*CAMS/);
+  card.setConfig({time_zone:"UTC",modelled_entity:"sensor.model",aqi:"sensor.native"});
+  assert.equal(elements.get(".environment").textContent,"");
+  assert.equal(elements.get(".attribution").textContent,"");
+  card.setConfig({time_zone:"UTC",modelled_entity:"sensor.model"});
+  model.attributes.observed_at="2000-01-01T00:00:00Z";
+  card.hass=data;
+  assert.equal(elements.get(".environment").textContent,"");
+});

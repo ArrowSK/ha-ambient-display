@@ -5,7 +5,7 @@ from homeassistant.helpers import selector
 
 from .const import (
     CONF_AQI, CONF_AQI_SCALE, CONF_DISPLAYS, CONF_ILLUMINANCE,
-    CONF_MOON, CONF_MOON_AZIMUTH, CONF_MOON_ELEVATION,
+    CONF_MODELLED_AQI, CONF_MOON, CONF_MOON_AZIMUTH, CONF_MOON_ELEVATION,
     CONF_PM10, CONF_PM25, CONF_SUN, CONF_WEATHER, DOMAIN,
 )
 from .environment import suggestions
@@ -48,6 +48,7 @@ def form(hass, current=None):
             {"value": "universal", "label": "Universal AQI (source-specific)"},
         ])
     )
+    schema[vol.Required(CONF_MODELLED_AQI, default=current.get(CONF_MODELLED_AQI, False))] = selector.BooleanSelector()
     return vol.Schema(schema)
 
 def valid(hass, data):

@@ -29,8 +29,9 @@
 ## v0.2.0 checkpoint (stacked on unreleased v0.1.0)
 - [x] Native environmental mapping, setup suggestions and UI controls implemented.
 - [x] Unit/scale/freshness handling and astronomy text implemented.
-- [ ] Optional shared modelled AQI provider.
+- [x] Optional shared modelled AQI provider implemented with opt-in, attribution and native precedence.
 - [ ] Expanded CI passes on v0.2.0.
 - [ ] Running-HA setup, options reload, live sources and both displays verified.
+- [ ] Optional model provider tested live with location-sharing consent; verify fetch and unload.
 - [ ] Resource benchmark and all v0.1.0 physical release gates passed.
 - [ ] Merge/tag after verification.

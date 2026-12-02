@@ -29,3 +29,7 @@ def candidates(states):
 def suggestions(states):
     """Only unambiguous candidates are suggested, not silently selected."""
     return {key: values[0] for key, values in candidates(states).items() if len(values) == 1}
+
+def use_modelled(settings):
+    """Native AQI always wins, even if temporarily unavailable."""
+    return settings.get("modelled_aqi") is True and not settings.get(CONF_AQI)

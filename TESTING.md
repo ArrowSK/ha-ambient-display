@@ -12,3 +12,5 @@ Run `python -m unittest discover -s tests -v`, `python -m compileall -q custom_c
 
 ## v0.2.0
 Verify unique-source suggestions, ambiguous choices, clearing optional fields, old configurations, AQI scale, PM units, stale/unavailable readings, lunar phase versus angles, and unchanged clock/background on both devices. These physical tests remain pending.
+
+In a test instance with explicit location-sharing consent, enable the optional modelled provider without native AQI. Verify one shared sensor and model attribution, current UTC time and one hourly fetch. Simulate API failures and invalid units/time; unavailable must not show zero. Disable or select native AQI and verify no new requests. Test sensor disable and reload. Record resource use separately with provider disabled and enabled.
