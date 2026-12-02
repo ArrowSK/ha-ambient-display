@@ -404,9 +404,8 @@ class AmbientDisplayClock extends HTMLElement {
     this.attachShadow({mode: "open"});
     this.shadowRoot.innerHTML = `<style>
       :host{display:block;width:100%;height:100%;min-height:0}
-      .screen{position:relative;overflow:hidden;height:calc(100vh - var(--header-height, 0px));height:100%;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#000;color:var(--ambient-color,#fff);font-family:var(--ambient-font,system-ui,sans-serif);box-sizing:border-box;padding:12px}
+      .screen{position:relative;overflow:hidden;height:calc(100vh - var(--header-height, 0px));min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#000;color:var(--ambient-color,#fff);font-family:var(--ambient-font,system-ui,sans-serif);box-sizing:border-box;padding:12px}
       .screen[data-has-controls="true"]{padding-top:68px}
-      .sky:after{content:"";position:absolute;inset:0;pointer-events:none}
       .foreground{background:rgba(0,0,0,.82);border-radius:18px;padding:12px 20px;display:flex;flex-direction:column;align-items:stretch;max-height:100%;min-height:0;overflow:hidden}
       .primary{flex:none}
       .details{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b9c9dc transparent;touch-action:pan-y;padding:3px 4px;box-sizing:border-box}
@@ -421,7 +420,7 @@ class AmbientDisplayClock extends HTMLElement {
       .moon-phase svg{width:clamp(24px,3.2vw,38px);height:clamp(24px,3.2vw,38px);flex:none;filter:drop-shadow(0 1px 3px #000)}
       .astronomy:empty{display:none}
       .attribution{font-size:clamp(12px,1.5vw,14px)}
-      .foreground{max-width:100%;box-sizing:border-box;width:max-content}
+      .foreground{max-width:100%;box-sizing:border-box;width:max-content;min-width:0}
       .screen[data-layout="left"]{justify-content:flex-start;text-align:left;padding-left:6%}
       .screen[data-layout="right"]{justify-content:flex-end;text-align:right;padding-right:6%}
       .screen[data-layout="left"] .environment,.screen[data-layout="right"] .environment,.screen[data-layout="left"] .astronomy,.screen[data-layout="right"] .astronomy{margin:0}
@@ -446,7 +445,7 @@ class AmbientDisplayClock extends HTMLElement {
       @media(max-width:420px){.clock{font-size:clamp(42px,12vw,60px)}.screen[data-clock="compact"] .clock{font-size:42px}.foreground{padding:6px 8px}.screen[data-layout="left"],.screen[data-layout="right"]{padding-left:8px;padding-right:8px}}
       .date:empty,.weather:empty,.environment:empty,.attribution:empty{display:none}
       @media(prefers-reduced-motion:reduce){.sky{transition:none}}
-    </style><main class="screen"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="foreground"><div class="primary"><div class="clock"></div><div class="date"></div><div class="weather"></div></div><div class="details" tabindex="0"><div class="environment"></div><div class="astronomy"></div><div class="moon-phase" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#263449"/><path class="moon-light" fill="#f3edda"/><circle cx="12" cy="12" r="10" fill="none" stroke="#9eacbd" stroke-width=".8"/></svg><span class="moon-label"></span></div><div class="attribution"></div><div class="widgets"></div><div class="warning-line" role="status"></div><div class="message-line" role="status" aria-live="polite"></div></div></div><div class="controls" role="group" aria-label="Room controls"></div><div class="control-status" role="status" aria-live="polite"></div></main>`;
+    </style><main class="screen"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="foreground"><div class="primary"><div class="clock"></div><div class="date"></div><div class="weather"></div></div><div class="details" tabindex="0" role="region" aria-label="Environmental information"><div class="warning-line" role="status"></div><div class="message-line" role="status" aria-live="polite"></div><div class="environment"></div><div class="astronomy"></div><div class="moon-phase" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#263449"/><path class="moon-light" fill="#f3edda"/><circle cx="12" cy="12" r="10" fill="none" stroke="#9eacbd" stroke-width=".8"/></svg><span class="moon-label"></span></div><div class="attribution"></div><div class="widgets"></div></div></div><div class="controls" role="group" aria-label="Room controls"></div><div class="control-status" role="status" aria-live="polite"></div></main>`;
     this._clock=this.shadowRoot.querySelector(".clock");
     this._date=this.shadowRoot.querySelector(".date");
     this._weather=this.shadowRoot.querySelector(".weather");
@@ -512,6 +511,8 @@ class AmbientDisplayClock extends HTMLElement {
     if(!this._config || !this._hass) return;
     const lang=this._language();
     if(this._controls.setAttribute)this._controls.setAttribute("aria-label",tr("Room controls",lang));
+    const details=this.shadowRoot.querySelector(".details");
+    if(details.setAttribute)details.setAttribute("aria-label",({en:"Environmental information",hu:"Környezeti adatok",ru:"Параметры среды",uk:"Дані довкілля"})[lang]||"Environmental information");
     this._fingerprint=stateFingerprint(this._hass,this._relevant);
     this._service=this._hass.callService;
     const states=this._hass.states||{};

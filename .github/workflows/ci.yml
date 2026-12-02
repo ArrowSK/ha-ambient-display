@@ -43,6 +43,11 @@ jobs:
           google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage --allow-file-access-from-files --dump-dom "file://$GITHUB_WORKSPACE/tests/frontend/browser-smoke.html" > /tmp/ambient-browser.html
           grep -q '<div id="result">BROWSER_SMOKE_PASS</div>' /tmp/ambient-browser.html || (cat /tmp/ambient-browser.html; exit 1)
 
+      - name: Check responsive layout in real browser
+        run: |
+          google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage --allow-file-access-from-files --dump-dom "file://$GITHUB_WORKSPACE/tests/frontend/responsive-smoke.html" > /tmp/ambient-responsive.html
+          grep 'RESPONSIVE_PASS' /tmp/ambient-responsive.html || (cat /tmp/ambient-responsive.html; exit 1)
+
   package:
     runs-on: ubuntu-latest
     needs: [checks, ha-api-smoke, browser-smoke]
