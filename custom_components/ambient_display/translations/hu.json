@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Kijelzők kiválasztása",
-        "description": "Válasszon meglévő entitásokat; egyértelmű forrásokat a kezdeti beállítás javasolhat. Ellenőrizze a forrás AQI-skáláját. A modellezett AQI-t csak akkor engedélyezze, ha hozzájárul a HA koordinátáinak két tizedesre kerekített átadásához az Open-Meteo részére. Óránként egy lekérés, jogosult nem kereskedelmi használatra ingyenes; natív AQI-érzékelő mellett nincs lekérés. Az automatikus Cast csak a megadott időszakban indul, a meglévő alkalmazást a végén nem állítja le. Állítson be tiltó entitásokat csoportokhoz, időzítőkhöz és más tevékenységekhez. A kézi indítás nem veszi figyelembe az időszakot és jelenlétet, de a tiltásokat igen.",
+        "description": "Biztonsági kiadás: az automatikus Cast ideiglenesen le van tiltva. A kézi indításhoz tétlen vevő és inaktív tiltó entitások szükségesek. Válasszon meglévő entitásokat. Az opcionális modellezett AQI kerekített HA-koordinátákat küld az Open-Meteo részére; csak hozzájárulással és jogosult használat esetén engedélyezze.",
         "data": {
           "displays": "Kijelzők",
           "weather": "Időjárás (opcionális)",
@@ -18,11 +18,6 @@
           "moon_azimuth": "Hold azimutja fokban (opcionális)",
           "modelled_aqi": "Open-Meteo modellezett AQI használata, ha nincs kiválasztott AQI-érzékelő",
           "animation_quality": "Háttéranimáció minősége (figyelembe veszi a csökkentett mozgást)",
-          "auto_cast": "Automatikus Cast indítása tétlen állapotban (opcionális)",
-          "allow_wake": "Cast engedélyezése kikapcsolt, ismeretlen hátterű eszközökön (felébresztheti a tévét)",
-          "schedule_start": "Automatikus Cast kezdete (HA helyi idő)",
-          "schedule_end": "Automatikus Cast vége (azonos időpontok: egész nap)",
-          "presence": "Jelenlétérzékelő bekapcsolt állapota szükséges (opcionális)",
           "inhibit_entities": "Cast tiltása, ha ezen entitások állapota nem off/idle/standby (opcionális)"
         }
       },
@@ -70,7 +65,7 @@
     "step": {
       "init": {
         "title": "Ambient Display beállítása",
-        "description": "Válasszon meglévő entitásokat; egyértelmű forrásokat a kezdeti beállítás javasolhat. Ellenőrizze a forrás AQI-skáláját. A modellezett AQI-t csak akkor engedélyezze, ha hozzájárul a HA koordinátáinak két tizedesre kerekített átadásához az Open-Meteo részére. Óránként egy lekérés, jogosult nem kereskedelmi használatra ingyenes; natív AQI-érzékelő mellett nincs lekérés. Az automatikus Cast csak a megadott időszakban indul, a meglévő alkalmazást a végén nem állítja le. Állítson be tiltó entitásokat csoportokhoz, időzítőkhöz és más tevékenységekhez. A kézi indítás nem veszi figyelembe az időszakot és jelenlétet, de a tiltásokat igen.",
+        "description": "Biztonsági kiadás: az automatikus Cast ideiglenesen le van tiltva. A kézi indításhoz tétlen vevő és inaktív tiltó entitások szükségesek. Válasszon meglévő entitásokat. Az opcionális modellezett AQI kerekített HA-koordinátákat küld az Open-Meteo részére; csak hozzájárulással és jogosult használat esetén engedélyezze.",
         "data": {
           "displays": "Kijelzők",
           "weather": "Időjárás (opcionális)",
@@ -85,11 +80,6 @@
           "moon_azimuth": "Hold azimutja fokban (opcionális)",
           "modelled_aqi": "Open-Meteo modellezett AQI használata, ha nincs kiválasztott AQI-érzékelő",
           "animation_quality": "Háttéranimáció minősége (figyelembe veszi a csökkentett mozgást)",
-          "auto_cast": "Automatikus Cast indítása tétlen állapotban (opcionális)",
-          "allow_wake": "Cast engedélyezése kikapcsolt, ismeretlen hátterű eszközökön (felébresztheti a tévét)",
-          "schedule_start": "Automatikus Cast kezdete (HA helyi idő)",
-          "schedule_end": "Automatikus Cast vége (azonos időpontok: egész nap)",
-          "presence": "Jelenlétérzékelő bekapcsolt állapota szükséges (opcionális)",
           "inhibit_entities": "Cast tiltása, ha ezen entitások állapota nem off/idle/standby (opcionális)"
         }
       },

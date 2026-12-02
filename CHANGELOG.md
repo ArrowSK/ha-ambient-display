@@ -1,4 +1,10 @@
 # Changelog
+## 0.9.4 (safety RC)
+- Disable automatic casting at runtime, including saved opt-ins; no retry or unsolicited launch.
+- Close manager before entity/platform unload; do not restore automatic opt-in on restart.
+- Retain manual Start and inhibitors; communicate receiver-side session persistence.
+- Add cancellation, failed-unload and legacy configuration regression coverage.
+
 ## 0.9.3 (visual correction candidate)
 - Correct metric column collapse and spacing; increase expanded clock scale.
 - Adapt contrast protection to scene opacity instead of double-dimming, preserve 7:1 palette target.

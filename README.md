@@ -4,7 +4,7 @@
 <h1 align="center">Ambient Display</h1>
 <p align="center"><strong>Weather-aware ambient screens for Home Assistant</strong></p>
 <p align="center">
-  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/20"><img alt="Release candidate" src="https://img.shields.io/badge/development-v0.9.3%20release%20candidate-orange"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/20"><img alt="Release candidate" src="https://img.shields.io/badge/development-v0.9.4%20release%20candidate-orange"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Amain"><img alt="Main branch CI" src="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3b82a0"></a>
   <a href="https://hacs.xyz/"><img alt="Marketplace custom integration" src="https://img.shields.io/badge/Marketplace-custom%20integration-41BDF5"></a>
@@ -19,11 +19,11 @@
 *Illustrative design concept with simulated readings, not a screenshot or claim of device compatibility.*
 
 > [!IMPORTANT]
-> Active development; no published release or verified physical-device compatibility yet. The default branch contains the installable v0.9.3 candidate for controlled testing, not a stable release. Back up HA and initially disable automatic casting, messages and touch controls.
+> Active development; no published release or verified physical-device compatibility yet. The default branch contains the installable v0.9.4 candidate for controlled testing, not a stable release. Back up HA and initially disable automatic casting, messages and touch controls.
 
 A lightweight, Google Cast-powered ambient clock with optional weather and room-light-aware background darkness.
 
-**Status: v0.9.3 release candidate. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
+**Status: v0.9.4 safety release candidate. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic casting is temporarily disabled in v0.9.4, including existing saved opt-ins.
 
 ## Release qualification
 Runtime/package revision `3348b70` passed [all five CI jobs](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389872) and [both official distribution checks](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389895), 71 automated unit/adapter tests (17 Python, 22 JS, 32 HA API), 384 responsive browser cases and the isolated Core 2026.8.1 lifecycle. [Candidate archive + checksum](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389872/artifacts/15635704029), expires 2 March 2027. Later test-only commit `b0b9e8f` also passed live HA, browser and distribution checks; its HA adapter job encountered a GHCR image download EOF before tests and was retried. The distributable code is unchanged by that test-only commit. Test harness emits a temporary-directory cleanup warning, not an integration runtime failure. Physical device compatibility, actual prior-version upgrade/rollback, options-flow qualification, independent audit and hardware benchmarks remain pending.
@@ -120,3 +120,6 @@ v0.9.2 UI candidate (`588f75b`): all seven CI jobs passed, 74 distinct unit/adap
 Wider metric columns, adaptive contrast scrim with no duplicate dimming at low lux, explicit AQI scale and visible missing-Moon indication. CI renders real component screenshots at desktop, 1024×600 and 800×480 with synthetic data; physical appearance still requires review.
 
 v0.9.3 runtime revision `6dc5162`: [all seven CI jobs passed](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46993922914), including 17 Python, 24 JS and 34 HA adapter tests on each Core target (75 distinct tests), 384 responsive cases, isolated HA lifecycle and packaging. Six actual [rendered Chrome screenshots](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46993922914/artifacts/15665258000) were inspected with synthetic day/night data at 1472×1048, 1024×600 and 800×480. [Candidate archive](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46993922914/artifacts/15667056215). Foreground worst-case contrast for amber is 8.235:1. Actual Cast receiver and user-side visual acceptance remain pending. A missing phase is shown as no data, not an invented lunar phase.
+
+## Safety notice (0.9.4)
+Manual Start only. Automatic casting is blocked at runtime, even for existing entries with saved opt-in. The manager closes before platform unload. A receiver app already launched by native Cast may remain active independently; removal does not guarantee its termination, and in-flight native commands cannot be recalled. Use receiver controls or Google Home to stop an existing Cast session. Do not stop unrelated playback. If a new Cast starts after removal and HA restart, inspect HA activity/traces and other Cast senders; source is not established by this report. Auto recovery remains unavailable until deliberate exit, ownership and physical coexistence are qualified.

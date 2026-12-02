@@ -51,15 +51,7 @@ def form(hass, current=None):
     schema[vol.Required(CONF_ANIMATION_QUALITY, default=current.get(CONF_ANIMATION_QUALITY, "auto"))] = selector.SelectSelector(
         selector.SelectSelectorConfig(options=["auto","low","static"], translation_key="animation_quality")
     )
-    schema[vol.Required(CONF_AUTO_CAST, default=current.get(CONF_AUTO_CAST, False))] = selector.BooleanSelector()
-    schema[vol.Required(CONF_ALLOW_WAKE, default=current.get(CONF_ALLOW_WAKE, False))] = selector.BooleanSelector()
-    for key in (CONF_SCHEDULE_START, CONF_SCHEDULE_END):
-        schema[vol.Required(key, default=current.get(key, "00:00:00"))] = selector.TimeSelector()
-    if current.get(CONF_PRESENCE):
-        marker = vol.Optional(CONF_PRESENCE, description={"suggested_value": current[CONF_PRESENCE]})
-    else:
-        marker = vol.Optional(CONF_PRESENCE)
-    schema[marker] = selector.EntitySelector(selector.EntitySelectorConfig(domain="binary_sensor"))
+    # Automatic casting is unavailable in this safety release.
     schema[vol.Optional(CONF_INHIBIT, default=current.get(CONF_INHIBIT, []))] = selector.EntitySelector(
         selector.EntitySelectorConfig(domain=["binary_sensor", "media_player", "timer", "input_boolean", "switch"], multiple=True))
     return vol.Schema(schema)
@@ -106,7 +98,10 @@ def profile_form(hass, current):
 class ProfileWizard:
     """Shared UI flow for new and existing config entries, with atomic save."""
     def _begin_profiles(self, data, previous):
-        self._profile_data = dict(data)
+        self._profile_data = {**data, CONF_AUTO_CAST: False, CONF_ALLOW_WAKE: False}
+        for key in (CONF_SCHEDULE_START, CONF_SCHEDULE_END, CONF_PRESENCE):
+            if key in previous:
+                self._profile_data[key] = previous[key]
         self._previous_profiles = previous.get(CONF_PROFILES,{})
         self._profile_data[CONF_PROFILES] = {}
         self._profile_queue = list(data[CONF_DISPLAYS])
