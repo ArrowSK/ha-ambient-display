@@ -13,7 +13,7 @@ from .const import (
 )
 from .environment import suggestions
 from .discovery import displays
-from .profiles import DEFAULTS, valid_profile
+from .profiles import DEFAULTS, FONT_FAMILIES, FONT_COLORS, valid_profile
 
 def form(hass, current=None):
     """Build selectors with optional shared environment sources."""
@@ -71,6 +71,8 @@ def profile_form(hass, current):
     current = {**DEFAULTS, **current}
     schema = {}
     choices = {
+        "font_family": [(v,v) for v in FONT_FAMILIES],
+        "font_color": [(v,v) for v in FONT_COLORS],
         "language": [("auto",""),("en",""),("hu",""),("ru",""),("uk","")],
         "clock_format": [("24h","24-hour"),("12h","12-hour")],
         "clock_style": [("classic","Classic"),("bold","Bold"),("compact","Compact")],

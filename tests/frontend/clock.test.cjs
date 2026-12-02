@@ -153,3 +153,16 @@ test("eight distinct lunar pictograms without position data; missing or disabled
   assert.equal(elements.get(".moon-label").textContent,"");
   card.disconnectedCallback();
 });
+
+test("all approved foreground colours exceed 7:1 against maximum protected background",()=>{
+  const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define(){}},window:{}});
+  vm.runInContext(source,context);
+  const colors=vm.runInContext("FONT_COLORS",context);
+  const luminance=rgb=>rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+  const worst=luminance([46,46,46]); // 82% black over pure white, rounded up
+  for(const hex of Object.values(colors)){
+    const rgb=hex.slice(1).match(/../g).map(v=>parseInt(v,16));
+    assert.ok((luminance(rgb)+.05)/(worst+.05)>=7,hex);
+  }
+  assert.equal(vm.runInContext('safeChoice(FONT_COLORS,"#000","white")',context),"#ffffff");
+});

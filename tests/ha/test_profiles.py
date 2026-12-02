@@ -39,3 +39,11 @@ class ProfileTests(unittest.TestCase):
         self.assertFalse(data["enable_controls"])
         self.assertEqual(data["full_lux"],500)
         self.assertTrue(valid_profile(data))
+
+    def test_accessible_typography(self):
+        data=profile_form(None,{})({})
+        self.assertEqual(data["font_family"],"system")
+        self.assertEqual(data["font_color"],"white")
+        self.assertFalse(valid_profile({"font_color":"#222222"}))
+        self.assertFalse(valid_profile({"font_family":"remote font"}))
+        self.assertTrue(valid_profile({"font_family":"mono","font_color":"amber"}))

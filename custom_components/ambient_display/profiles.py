@@ -6,6 +6,7 @@ from .const import CONF_PROFILES, CONTROL_DOMAINS, MAX_CONTROLS, VIEW_PATH
 
 DEFAULTS = {
     "language": "auto",
+    "font_family": "system", "font_color": "white",
     "clock_format": "24h", "clock_style": "classic", "layout": "center",
     "show_date": True, "show_weather": True, "show_environment": True,
     "show_astronomy": True, "min_darkness": 3, "max_darkness": 100,
@@ -35,7 +36,12 @@ def view_path(settings, uid):
         return VIEW_PATH
     return "display-" + sha256(uid.encode("utf-8")).hexdigest()[:24]
 
+FONT_FAMILIES = ["system","humanist","serif","mono"]
+FONT_COLORS = ["white","ivory","ice","mint","lavender","amber"]
+
 def valid_profile(profile):
+    if profile.get("font_family","system") not in FONT_FAMILIES or profile.get("font_color","white") not in FONT_COLORS:
+        return False
     try:
         low, high, lux = (float(profile.get(key, DEFAULTS[key])) for key in ("min_darkness","max_darkness","full_lux"))
     except (ValueError,TypeError):

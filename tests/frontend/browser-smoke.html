@@ -115,6 +115,11 @@
     card.setConfig({...card._config,show_astronomy:true});
     controlState.states["sensor.moon"]={state:"unavailable"};card.hass=controlState;
     check(moon.hidden&&!label.textContent,"unavailable phase hidden");
+    card.setConfig({...card._config,font_family:"mono",font_color:"amber"});
+    check(getComputedStyle(clock).color==="rgb(255, 224, 160)","selected palette applied");
+    check(getComputedStyle(clock).fontFamily.includes("monospace"),"local font applied");
+    card.setConfig({...card._config,font_family:"invalid",font_color:"#000"});
+    check(getComputedStyle(clock).color==="rgb(255, 255, 255)","unsafe colour falls back");
     card.remove();
     check(card._pending.size===0,"pending controls cleaned up");
     check(card._renderer.timer===null&&!card._renderer.active,"disconnection cleanup");

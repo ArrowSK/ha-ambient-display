@@ -394,29 +394,39 @@ const MOON_PICTOGRAMS=Object.freeze({
   last_quarter:"M12 2 A10 10 0 0 0 12 22 Z",
   waning_crescent:"M12 2 A10 10 0 0 0 12 22 A5 10 0 0 1 12 2 Z",
 });
+// All palette entries pass 7:1 against the brightest possible protected background.
+const FONT_FAMILIES=Object.freeze({system:"system-ui, sans-serif",humanist:"Verdana, Arial, sans-serif",serif:"Georgia, serif",mono:"ui-monospace, monospace"});
+const FONT_COLORS=Object.freeze({white:"#ffffff",ivory:"#fff1d5",ice:"#dceeff",mint:"#d5f8e7",lavender:"#ede1ff",amber:"#ffe0a0"});
+function safeChoice(values,key,fallback){return Object.prototype.hasOwnProperty.call(values,key)?values[key]:values[fallback];}
 class AmbientDisplayClock extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({mode: "open"});
     this.shadowRoot.innerHTML = `<style>
       :host{display:block;width:100%;height:100%;min-height:0}
-      .screen{position:relative;overflow:hidden;min-height:calc(100vh - var(--header-height, 0px));display:flex;align-items:center;justify-content:center;text-align:center;background:#000;color:#fff;font-family:system-ui,sans-serif}
+      .screen{position:relative;overflow:hidden;height:calc(100vh - var(--header-height, 0px));height:100%;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#000;color:var(--ambient-color,#fff);font-family:var(--ambient-font,system-ui,sans-serif);box-sizing:border-box;padding:12px}
+      .screen[data-has-controls="true"]{padding-top:68px}
+      .sky:after{content:"";position:absolute;inset:0;pointer-events:none}
+      .foreground{background:rgba(0,0,0,.82);border-radius:18px;padding:12px 20px;display:flex;flex-direction:column;align-items:stretch;max-height:100%;min-height:0;overflow:hidden}
+      .primary{flex:none}
+      .details{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b9c9dc transparent;touch-action:pan-y;padding:3px 4px;box-sizing:border-box}
+      .details:focus-visible{outline:2px solid #fff;outline-offset:-2px}
       .sky{position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;background:linear-gradient(155deg,#233e5d,#7e9cad);opacity:.45;transition:opacity 2s ease}
       .sky canvas{display:block;width:100%;height:100%;pointer-events:none}
       .foreground{position:relative;z-index:1}
-      .clock{font-size:18vw;font-size:clamp(64px,18vw,220px);line-height:1;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.05em;text-shadow:0 2px 12px #000}
-      .date,.weather{font-size:3vw;font-size:clamp(18px,3vw,34px);line-height:1.55;text-shadow:0 2px 8px #000}
-      .environment,.astronomy,.attribution{font-size:clamp(12px,1.8vw,22px);line-height:1.55;max-width:90vw;margin:auto;text-shadow:0 2px 8px #000}
-      .moon-phase{display:inline-flex;align-items:center;gap:6px;max-width:90vw;font-size:clamp(11px,1.35vw,16px);line-height:1.35;color:#e3eaf3;text-shadow:0 2px 8px #000;vertical-align:middle}
+      .clock{font-size:clamp(58px,min(16vw,28vh),220px);line-height:1.04;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.05em;text-shadow:0 2px 12px #000}
+      .date,.weather{font-size:clamp(18px,min(3vw,5.2vh),34px);font-weight:500;line-height:1.32;overflow-wrap:anywhere;text-shadow:0 2px 8px #000}
+      .environment,.astronomy,.attribution{font-size:clamp(16px,2.1vw,22px);font-weight:500;line-height:1.35;max-width:100%;margin:auto;overflow-wrap:anywhere;text-shadow:0 2px 8px #000}
+      .moon-phase{display:inline-flex;align-items:center;gap:6px;max-width:90vw;font-size:clamp(14px,1.8vw,18px);line-height:1.35;color:inherit;text-shadow:0 2px 8px #000;vertical-align:middle}
       .moon-phase svg{width:clamp(24px,3.2vw,38px);height:clamp(24px,3.2vw,38px);flex:none;filter:drop-shadow(0 1px 3px #000)}
       .astronomy:empty{display:none}
-      .attribution{font-size:clamp(10px,1.1vw,14px)}
-      .foreground{max-width:90%;box-sizing:border-box}
+      .attribution{font-size:clamp(12px,1.5vw,14px)}
+      .foreground{max-width:100%;box-sizing:border-box;width:max-content}
       .screen[data-layout="left"]{justify-content:flex-start;text-align:left;padding-left:6%}
       .screen[data-layout="right"]{justify-content:flex-end;text-align:right;padding-right:6%}
       .screen[data-layout="left"] .environment,.screen[data-layout="right"] .environment,.screen[data-layout="left"] .astronomy,.screen[data-layout="right"] .astronomy{margin:0}
       .screen[data-clock="bold"] .clock{font-weight:650;letter-spacing:-.04em}
-      .screen[data-clock="compact"] .clock{font-size:clamp(48px,12vw,150px);font-weight:400}
+      .screen[data-clock="compact"] .clock{font-size:clamp(52px,min(12vw,24vh),150px);font-weight:500}
       .controls{position:absolute;z-index:3;top:12px;left:12px;display:flex;gap:8px;max-width:calc(100% - 24px)}
       .controls[data-corner="right"]{left:auto;right:12px}
       .control{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(9,18,30,.82);color:#e6edf7;padding:10px;cursor:pointer;touch-action:manipulation;box-sizing:border-box}
@@ -426,15 +436,17 @@ class AmbientDisplayClock extends HTMLElement {
       .control:focus-visible{outline:2px solid #fff;outline-offset:3px}
       .control-status{position:absolute;z-index:3;top:68px;left:12px;max-width:80%;background:#172335;color:#fff;border-radius:6px;padding:4px 8px;font-size:13px}
       .control-status:empty{display:none}
-      .widgets{font-size:clamp(12px,1.6vw,19px);line-height:1.45;overflow-wrap:anywhere;max-width:90vw;margin:4px auto 0}
-      .warning-line,.message-line{font-size:clamp(12px,1.7vw,20px);line-height:1.35;overflow-wrap:anywhere;max-width:85vw;margin:4px auto 0;padding:4px 10px;border-radius:6px;background:#1a293b;color:#fff}
+      .widgets{font-size:clamp(16px,2vw,20px);line-height:1.35;overflow-wrap:anywhere;max-width:100%;margin:4px auto 0}
+      .warning-line,.message-line{font-size:clamp(16px,2vw,20px);line-height:1.35;overflow-wrap:anywhere;max-width:100%;margin:4px auto 0;padding:4px 10px;border-radius:6px;background:#1a293b;color:#fff}
       .warning-line,.message-line[data-level="warning"]{background:#654515;color:#fff0c2}
       .message-line[data-level="urgent"]{background:#672f35;color:#fff}
       .widgets:empty,.warning-line:empty,.message-line:empty{display:none}
       [hidden]{display:none!important}
-      @media(max-height:500px){.clock{font-size:clamp(56px,16vw,180px)}.foreground{margin-top:42px}.controls{top:8px;left:8px}.control{width:44px;height:44px;padding:8px}}
+      @media(max-height:500px),(max-width:600px){.screen{padding:8px}.screen[data-has-controls="true"]{padding-top:60px}.foreground{padding:8px 12px;border-radius:12px}.clock{font-size:clamp(52px,min(15vw,25vh),144px)}.screen[data-clock="compact"] .clock{font-size:clamp(48px,min(12vw,22vh),110px)}.date,.weather{font-size:clamp(18px,3.3vw,24px)}.controls{top:8px;left:8px}.control{width:44px;height:44px;padding:8px}.control-status{top:56px}}
+      @media(max-width:420px){.clock{font-size:clamp(42px,12vw,60px)}.screen[data-clock="compact"] .clock{font-size:42px}.foreground{padding:6px 8px}.screen[data-layout="left"],.screen[data-layout="right"]{padding-left:8px;padding-right:8px}}
+      .date:empty,.weather:empty,.environment:empty,.attribution:empty{display:none}
       @media(prefers-reduced-motion:reduce){.sky{transition:none}}
-    </style><main class="screen"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="foreground"><div class="clock"></div><div class="date"></div><div class="weather"></div><div class="environment"></div><div class="astronomy"></div><div class="moon-phase" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#263449"/><path class="moon-light" fill="#f3edda"/><circle cx="12" cy="12" r="10" fill="none" stroke="#9eacbd" stroke-width=".8"/></svg><span class="moon-label"></span></div><div class="attribution"></div><div class="widgets"></div><div class="warning-line" role="status"></div><div class="message-line" role="status" aria-live="polite"></div></div><div class="controls" role="group" aria-label="Room controls"></div><div class="control-status" role="status" aria-live="polite"></div></main>`;
+    </style><main class="screen"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="foreground"><div class="primary"><div class="clock"></div><div class="date"></div><div class="weather"></div></div><div class="details" tabindex="0"><div class="environment"></div><div class="astronomy"></div><div class="moon-phase" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#263449"/><path class="moon-light" fill="#f3edda"/><circle cx="12" cy="12" r="10" fill="none" stroke="#9eacbd" stroke-width=".8"/></svg><span class="moon-label"></span></div><div class="attribution"></div><div class="widgets"></div><div class="warning-line" role="status"></div><div class="message-line" role="status" aria-live="polite"></div></div></div><div class="controls" role="group" aria-label="Room controls"></div><div class="control-status" role="status" aria-live="polite"></div></main>`;
     this._clock=this.shadowRoot.querySelector(".clock");
     this._date=this.shadowRoot.querySelector(".date");
     this._weather=this.shadowRoot.querySelector(".weather");
@@ -600,7 +612,12 @@ class AmbientDisplayClock extends HTMLElement {
   _applyProfile() {
     const c=this._config;
     this._moonPhase.hidden=c.show_astronomy===false||!this._lastMoonPhase;
+    if(this._screen.style.setProperty){
+      this._screen.style.setProperty("--ambient-font",safeChoice(FONT_FAMILIES,c.font_family,"system"));
+      this._screen.style.setProperty("--ambient-color",safeChoice(FONT_COLORS,c.font_color,"white"));
+    }
     if(this._screen.dataset){
+      this._screen.dataset.hasControls=String(Array.isArray(c.controls)&&c.controls.some(controlDomain));
       this._screen.dataset.layout=["left","right"].includes(c.layout)?c.layout:"center";
       this._screen.dataset.clock=["bold","compact"].includes(c.clock_style)?c.clock_style:"classic";
     }

@@ -32,3 +32,5 @@ v0.7.0: confirm borrowed resource survives unload, old timer cannot clear new ti
 v0.8.0: verify all locale keys and placeholders, selector options, date/time and localized weather/AQI/astronomy/control feedback; use each language in running HA and Cast. Verify clean install, configuration reload, removal and upgrade on isolated HA. Check the CI package archive includes every runtime file. Obtain independent language review and beta feedback; record device model, HA version and results without private data.
 
 Moon pictogram regression: verify all eight phase symbols, compact localized labels, valid phase without position, unavailable/stale phase hiding, astronomy visibility toggle, and independence from background opacity. Physical size and visibility on reference receivers remain pending.
+
+Typography: test all approved palette colours against worst-case white background composited with 82% black, minimum 7:1 text contrast target; responsive viewport testing and physical viewing distance checks. Fonts are local system stacks, not remote downloads. This is not a full WCAG conformance audit.

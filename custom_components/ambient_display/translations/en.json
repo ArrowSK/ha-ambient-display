@@ -50,7 +50,9 @@
           "widgets": "Additional read-only sensors (up to six)",
           "warning_entities": "Active warning binary sensors (up to three)",
           "enable_messages": "Allow temporary automation messages on this display",
-          "language": "Display language"
+          "language": "Display language",
+          "font_family": "Font family",
+          "font_color": "Text colour (contrast protected)"
         }
       }
     },
@@ -114,7 +116,9 @@
           "widgets": "Additional read-only sensors (up to six)",
           "warning_entities": "Active warning binary sensors (up to three)",
           "enable_messages": "Allow temporary automation messages on this display",
-          "language": "Display language"
+          "language": "Display language",
+          "font_family": "Font family",
+          "font_color": "Text colour (contrast protected)"
         }
       }
     },
@@ -190,6 +194,24 @@
         "info": "Information",
         "warning": "Warning",
         "urgent": "Urgent"
+      }
+    },
+    "font_family": {
+      "options": {
+        "system": "System sans-serif",
+        "humanist": "Humanist sans-serif",
+        "serif": "Serif",
+        "mono": "Monospace"
+      }
+    },
+    "font_color": {
+      "options": {
+        "white": "White",
+        "ivory": "Warm ivory",
+        "ice": "Ice blue",
+        "mint": "Soft mint",
+        "lavender": "Lavender",
+        "amber": "Warm amber"
       }
     }
   },

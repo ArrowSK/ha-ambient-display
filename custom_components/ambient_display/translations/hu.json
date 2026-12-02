@@ -50,7 +50,9 @@
           "widgets": "További, csak olvasható érzékelők (legfeljebb hat)",
           "warning_entities": "Aktív figyelmeztetések bináris érzékelői (legfeljebb három)",
           "enable_messages": "Ideiglenes automatizálási üzenetek engedélyezése",
-          "language": "Kijelző nyelve"
+          "language": "Kijelző nyelve",
+          "font_family": "Betűcsalád",
+          "font_color": "Szövegszín (védett kontraszt)"
         }
       }
     },
@@ -114,7 +116,9 @@
           "widgets": "További, csak olvasható érzékelők (legfeljebb hat)",
           "warning_entities": "Aktív figyelmeztetések bináris érzékelői (legfeljebb három)",
           "enable_messages": "Ideiglenes automatizálási üzenetek engedélyezése",
-          "language": "Kijelző nyelve"
+          "language": "Kijelző nyelve",
+          "font_family": "Betűcsalád",
+          "font_color": "Szövegszín (védett kontraszt)"
         }
       }
     },
@@ -190,6 +194,24 @@
         "info": "Tájékoztatás",
         "warning": "Figyelmeztetés",
         "urgent": "Sürgős"
+      }
+    },
+    "font_family": {
+      "options": {
+        "system": "Rendszer betűtípus",
+        "humanist": "Humanista talpatlan",
+        "serif": "Talpas",
+        "mono": "Fix szélességű"
+      }
+    },
+    "font_color": {
+      "options": {
+        "white": "Fehér",
+        "ivory": "Meleg elefántcsont",
+        "ice": "Jégkék",
+        "mint": "Mentazöld",
+        "lavender": "Levendula",
+        "amber": "Meleg borostyán"
       }
     }
   },
