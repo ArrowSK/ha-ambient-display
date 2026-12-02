@@ -4,7 +4,7 @@
 <h1 align="center">Ambient Display</h1>
 <p align="center"><strong>Weather-aware ambient screens for Home Assistant</strong></p>
 <p align="center">
-  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/17"><img alt="Release candidate" src="https://img.shields.io/badge/development-v0.9.1%20release%20candidate-orange"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/17"><img alt="Release candidate" src="https://img.shields.io/badge/development-v0.9.2%20release%20candidate-orange"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Amain"><img alt="Main branch CI" src="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3b82a0"></a>
   <a href="https://hacs.xyz/"><img alt="Marketplace custom integration" src="https://img.shields.io/badge/Marketplace-custom%20integration-41BDF5"></a>
@@ -23,7 +23,7 @@
 
 A lightweight, Google Cast-powered ambient clock with optional weather and room-light-aware background darkness.
 
-**Status: v0.9.1 release candidate. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
+**Status: v0.9.2 release candidate. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
 
 ## Release qualification
 Runtime/package revision `3348b70` passed [all five CI jobs](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389872) and [both official distribution checks](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389895), 71 automated unit/adapter tests (17 Python, 22 JS, 32 HA API), 384 responsive browser cases and the isolated Core 2026.8.1 lifecycle. [Candidate archive + checksum](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389872/artifacts/15635704029), expires 2 March 2027. Later test-only commit `b0b9e8f` also passed live HA, browser and distribution checks; its HA adapter job encountered a GHCR image download EOF before tests and was retried. The distributable code is unchanged by that test-only commit. Test harness emits a temporary-directory cleanup warning, not an integration runtime failure. Physical device compatibility, actual prior-version upgrade/rollback, options-flow qualification, independent audit and hardware benchmarks remain pending.
@@ -38,7 +38,7 @@ English · Magyar · Русский · Українська. The setup flow foll
 
 ## Installation
 
-The v0.9.1 release candidate package is built by [GitHub Actions](https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Amain) after software qualification. The prior v0.8.0 package remains available for rollback. GitHub Actions artifacts expire; this is not a permanent published release. Follow the controlled beta guide on an isolated HA instance.
+The v0.9.2 release candidate package is built by [GitHub Actions](https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Amain) after software qualification. The prior v0.8.0 package remains available for rollback. GitHub Actions artifacts expire; this is not a permanent published release. Follow the controlled beta guide on an isolated HA instance.
 
 1. Back up Home Assistant. Use a test instance if possible. Target Core 2026.8 or newer; the first compatibility target is 2026.8.1.
 2. On HA 2026.11 or newer, open Settings → Marketplace → Add from a GitHub link, enter `https://github.com/ArrowSK/ha-ambient-display`, and select **Integration** (not Dashboard). Add and install the `main` candidate. On older HA versions use HACS custom repositories, category Integration. Follow any restart prompt. This is an RC test installation, not a stable release.
@@ -113,3 +113,5 @@ See the [roadmap](ROADMAP.md), [testing instructions](TESTING.md), [compatibilit
 
 ## v0.9.2 design candidate
 The main screen has a clock, weather icon, readable AQI category and environmental values, plus Sun horizon state and Moon phase pictograms. Exact angles, PM readings and extra widgets remain in Details. Display density can be selected in each profile, bounded by actual viewport dimensions. The full-screen scrim protects the existing palette. OpenWeather AQI (1–5) is explicitly selectable; see https://openweathermap.org/api/air-pollution. Do not select a scale solely from a number. Physical appearance and receiver viewport coverage still require retesting.
+
+v0.9.2 UI candidate (`588f75b`): all seven CI jobs passed, 74 distinct unit/adapter tests (17 Python, 23 JS, 34 HA adapter tests on each Core version), real HA lifecycle on 2026.8.1 and 2026.11.3, 384 responsive browser cases and ZIP integrity. Custom JS 59,657 raw / 18,095 gzip bytes. [CI](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46992302802) · [Candidate archive](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46992302802/artifacts/15666455144). Physical visual quality, actual receiver viewport strip, touch interaction and performance remain pending. Sun glyph labels distinguish daylight, civil twilight (0 to −6 degrees), and darker night presentation. This is a simplified visual state, not sunrise/sunset prediction.
