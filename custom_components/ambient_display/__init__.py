@@ -70,10 +70,11 @@ async def _reload(hass, entry):
     await hass.config_entries.async_reload(entry.entry_id)
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    # Fail closed before platform unload, including a failed unload.
+    await entry.runtime_data["sessions"].close()
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
     if entry.runtime_data["message_actions"]:
         unregister_actions(hass)
-    await entry.runtime_data["sessions"].close()
     await unregister_dashboard(hass, *entry.runtime_data["dashboard"])
     return True

@@ -7,6 +7,11 @@ from custom_components.ambient_display.const import RETRY_DELAYS
 from homeassistant.const import CAST_APP_ID_HOMEASSISTANT_LOVELACE
 
 class SessionTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        p=patch("custom_components.ambient_display.session.AUTO_CAST_AVAILABLE",True)
+        p.start()
+        self.addCleanup(p.stop)
+
     def make_manager(self, **settings):
         states = {"media_player.display": SimpleNamespace(entity_id="media_player.display",state="idle",attributes={})}
         hass = SimpleNamespace(loop=SimpleNamespace(time=lambda:100.0),states=SimpleNamespace(get=states.get),
@@ -126,3 +131,49 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
             await master.async_turn_on()
             self.assertTrue(all(item.enabled for item in m.sessions.values()))
             await m.close()
+
+    async def test_safety_release_blocks_old_opt_in_and_pending_callback(self):
+        m,s,states=self.make_manager()
+        with patch("custom_components.ambient_display.session.async_call_later",return_value=Mock()) as later:
+            m.evaluate(s)
+            fire=later.call_args.args[2]
+            with patch("custom_components.ambient_display.session.AUTO_CAST_AVAILABLE",False):
+                self.assertFalse(m.allowed)
+                fire(None)
+                m.entry.async_create_background_task.assert_not_called()
+                self.assertFalse(await m.dispatch("uid",automatic=True,generation=s.generation))
+                with self.assertRaises(Exception):
+                    m.set_all_enabled(True)
+                m.hass.services.async_call.assert_not_called()
+                await m.close()
+                self.assertFalse(s.enabled)
+                self.assertIsNone(s.cancel_timer)
+                fire(None)
+                m.entry.async_create_background_task.assert_not_called()
+
+    async def test_unload_closes_before_queued_manual_dispatch(self):
+        import asyncio
+        m,s,states=self.make_manager()
+        async with m.locks["uid"]:
+            queued=asyncio.create_task(m.dispatch("uid"))
+            await asyncio.sleep(0)
+            await m.close()
+        with self.assertRaises(Exception):
+            await queued
+        m.hass.services.async_call.assert_not_called()
+
+    async def test_shutdown_cancels_running_automatic_task(self):
+        import asyncio
+        m,s,states=self.make_manager()
+        entered=asyncio.Event()
+        async def pending():
+            entered.set()
+            await asyncio.Future()
+        s.task=asyncio.create_task(pending())
+        task=s.task
+        await entered.wait()
+        await m.close()
+        self.assertTrue(task.cancelled())
+        self.assertIsNone(s.task)
+        self.assertIsNone(s.cancel_timer)
+        self.assertFalse(s.enabled)

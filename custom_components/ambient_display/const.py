@@ -37,3 +37,6 @@ RETRY_DELAYS = (60, 120, 240, 480, 900)
 CONF_PROFILES = "profiles"
 MAX_CONTROLS = 4
 CONTROL_DOMAINS = ("light", "fan", "switch", "input_boolean")
+
+# Safety interlock: receiver ownership and intentional exit not established.
+AUTO_CAST_AVAILABLE = False

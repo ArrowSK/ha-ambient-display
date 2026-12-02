@@ -30,7 +30,7 @@ def configuration(settings, timezone):
     if management:
         cards = [{"type":"entities", "title":"Automatic casting", "show_header_toggle":False,
                   "entities":[{"entity":management["master"],"name":"All displays"}]},
-                 {"type":"markdown","content":"Switch off to pause automatic casting on every display. Switch on to resume all selected displays. Existing playback is not stopped. Automatic casting must be enabled in the integration configuration. Manual Start remains available."}]
+                 {"type":"markdown","content":"Automatic casting is temporarily disabled for safety. Manual Start remains available. Stop an existing Cast session using the receiver's native controls or Google Home. Removing the integration does not terminate an already launched receiver app."}]
         for row in management["rows"]:
             cards.append({"type":"entities","title":row["name"],"show_header_toggle":False,
                           "entities":[{"entity":row["auto"],"name":"Automatic casting"},{"entity":row["start"],"name":"Start display"}]})

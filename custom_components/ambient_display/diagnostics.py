@@ -1,6 +1,6 @@
 """Privacy-minimal, aggregate-only diagnostics for Home Assistant."""
 from collections import Counter
-from .const import CONF_PROFILES, CONF_DISPLAYS
+from .const import AUTO_CAST_AVAILABLE, CONF_PROFILES, CONF_DISPLAYS
 from .environment import use_modelled
 from .messages import enabled_profiles
 
@@ -19,7 +19,8 @@ async def async_get_config_entry_diagnostics(hass, entry):
         "configured_displays": len(settings.get(CONF_DISPLAYS,[])),
         "configured_profiles": len(profiles),
         "modelled_aqi_enabled": use_modelled(settings),
-        "automatic_cast_enabled": settings.get("auto_cast") is True,
+        "automatic_cast_enabled": AUTO_CAST_AVAILABLE and settings.get("auto_cast") is True,
+        "automatic_cast_available": AUTO_CAST_AVAILABLE,
         "message_profiles": len(enabled_profiles(settings)),
         "touch_profiles": sum(p.get("enable_controls") is True for p in profiles.values()),
         "session_status_counts": dict(Counter(s.status if s.status in KNOWN_STATUS else "other" for s in sessions)),

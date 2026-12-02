@@ -54,9 +54,13 @@ async def main(directory):
         await hass.services.async_call("ambient_display","clear_message",{"display":target.entity_id},blocking=True)
         assert hass.states.get(sensor).state=="idle"
         original=entry.runtime_data["sessions"]
+        hass.config_entries.async_update_entry(entry,data={**entry.data,"auto_cast":True,"allow_wake":True})
         assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
         assert original.closed
+        manager=entry.runtime_data["sessions"]
+        assert not manager.allowed and all(not s.enabled and s.cancel_timer is None and s.task is None for s in manager.sessions.values())
+        assert hass.states.get(master).state=="unavailable"
         assert entry.state==ConfigEntryState.LOADED
         assert len([r for r in data.resources.async_items() if r["url"]==RESOURCE_URL])==1
         result=await hass.config_entries.async_remove(entry.entry_id)

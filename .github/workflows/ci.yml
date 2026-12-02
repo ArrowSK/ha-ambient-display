@@ -62,7 +62,7 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: ambient-display-0.9.3-rendered-screenshots
+          name: ambient-display-0.9.4-rendered-screenshots
           path: visual-evidence/
 
   live-ha:
@@ -90,13 +90,13 @@ jobs:
       - name: Build candidate integration archive
         run: |
           cd custom_components
-          zip -qr ../ambient_display-0.9.3.zip ambient_display -x '*/__pycache__/*' '*.pyc'
+          zip -qr ../ambient_display-0.9.4.zip ambient_display -x '*/__pycache__/*' '*.pyc'
           cd ..
-          unzip -t ambient_display-0.9.3.zip
-          sha256sum ambient_display-0.9.3.zip > ambient_display-0.9.3.zip.sha256
+          unzip -t ambient_display-0.9.4.zip
+          sha256sum ambient_display-0.9.4.zip > ambient_display-0.9.4.zip.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: ambient-display-0.9.3-release-candidate
+          name: ambient-display-0.9.4-release-candidate
           path: |
-            ambient_display-0.9.3.zip
-            ambient_display-0.9.3.zip.sha256
+            ambient_display-0.9.4.zip
+            ambient_display-0.9.4.zip.sha256

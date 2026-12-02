@@ -12,7 +12,7 @@ from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.util import dt as dt_util
 
 from .const import (
-    CONF_AUTO_CAST, CONF_ALLOW_WAKE, CONF_DISPLAYS, CONF_INHIBIT, CONF_PRESENCE,
+    AUTO_CAST_AVAILABLE, CONF_AUTO_CAST, CONF_ALLOW_WAKE, CONF_DISPLAYS, CONF_INHIBIT, CONF_PRESENCE,
     CONF_SCHEDULE_START, CONF_SCHEDULE_END, DASHBOARD_PATH, IDLE_DELAY, RETRY_DELAYS, VIEW_PATH,
 )
 from .discovery import displays
@@ -52,11 +52,14 @@ class SessionManager:
 
     @property
     def allowed(self):
-        return self.settings.get(CONF_AUTO_CAST, False) is True
+        return AUTO_CAST_AVAILABLE and not self.closed and self.settings.get(CONF_AUTO_CAST, False) is True
 
     @callback
     def start(self):
         self.rebind()
+        if not self.allowed:
+            self.ready = True
+            return
         self.unsub.append(self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self.registry_changed))
         if self.allowed:
             # At most two schedule-boundary callbacks per day (not a polling loop).
@@ -162,7 +165,7 @@ class SessionManager:
     def set_enabled(self, uid, enabled):
         session = self.sessions[uid]
         if enabled and not self.allowed:
-            raise HomeAssistantError("Enable automatic casting in integration configuration first.")
+            raise HomeAssistantError("Automatic casting is disabled in this safety release.")
         session.enabled = enabled
         self.cancel(session)
         session.signature = None
@@ -176,7 +179,7 @@ class SessionManager:
     @callback
     def set_all_enabled(self, enabled):
         if enabled and not self.allowed:
-            raise HomeAssistantError("Enable automatic casting in integration configuration first.")
+            raise HomeAssistantError("Automatic casting is disabled in this safety release.")
         for uid in self.sessions:
             self.set_enabled(uid, enabled)
 
@@ -215,7 +218,7 @@ class SessionManager:
         self.update_status(session,"waiting" if session.attempts == 0 else "retry_backoff")
         @callback
         def fire(_now):
-            if self.closed or generation != session.generation:
+            if self.closed or not self.allowed or generation != session.generation:
                 return
             session.cancel_timer = None
             session.task = self.entry.async_create_background_task(
@@ -293,6 +296,8 @@ class SessionManager:
     async def close(self):
         self.closed = True
         self.ready = False
+        for session in self.sessions.values():
+            session.enabled = False
         self.master_notify = None
         if self.start_unsub:
             self.start_unsub()
