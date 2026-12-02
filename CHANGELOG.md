@@ -1,4 +1,10 @@
 # Changelog
+## 0.8.0 (beta candidate, unreleased)
+- English, Hungarian, Russian and Ukrainian setup, selectors, action descriptions and display text.
+- Per-display language preference, English fallback for unsupported interface languages.
+- Beta package, brand PNG, installation and troubleshooting guides, structured feedback.
+- No new runtime dependencies; hardware and independent beta testing pending.
+
 ## 0.7.0 (development, unreleased)
 - Protect pre-existing Lovelace resources and message actions; correct stale Cast timer generation handling.
 - Disable touch controls when disconnected, tolerate missing environmental attributes.

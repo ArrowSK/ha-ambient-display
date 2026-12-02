@@ -42,3 +42,22 @@ jobs:
         run: |
           google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage --allow-file-access-from-files --dump-dom "file://$GITHUB_WORKSPACE/tests/frontend/browser-smoke.html" > /tmp/ambient-browser.html
           grep -q '<div id="result">BROWSER_SMOKE_PASS</div>' /tmp/ambient-browser.html || (cat /tmp/ambient-browser.html; exit 1)
+
+  package:
+    runs-on: ubuntu-latest
+    needs: [checks, ha-api-smoke, browser-smoke]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build candidate integration archive
+        run: |
+          cd custom_components
+          zip -qr ../ambient_display-0.8.0.zip ambient_display -x '*/__pycache__/*' '*.pyc'
+          cd ..
+          unzip -t ambient_display-0.8.0.zip
+          sha256sum ambient_display-0.8.0.zip > ambient_display-0.8.0.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ambient-display-0.8.0-beta-candidate
+          path: |
+            ambient_display-0.8.0.zip
+            ambient_display-0.8.0.zip.sha256

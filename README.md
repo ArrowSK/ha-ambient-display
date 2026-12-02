@@ -4,11 +4,11 @@
 <h1 align="center">Ambient Display</h1>
 <p align="center"><strong>Weather-aware ambient screens for Home Assistant</strong></p>
 <p align="center">
-  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/13"><img alt="Development alpha" src="https://img.shields.io/badge/development-v0.7.0%20alpha-orange"></a>
-  <a href="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Adevelop%2Fv0.7.0"><img alt="Development branch CI" src="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml/badge.svg?branch=develop%2Fv0.7.0"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/15"><img alt="Development alpha" src="https://img.shields.io/badge/development-v0.8.0%20beta%20candidate-orange"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Adevelop%2Fv0.8.0"><img alt="Development branch CI" src="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml/badge.svg?branch=develop%2Fv0.8.0"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3b82a0"></a>
   <a href="https://hacs.xyz/"><img alt="HACS custom repository planned" src="https://img.shields.io/badge/HACS-custom%20repo%20planned-41BDF5"></a>
-  <a href="https://github.com/ArrowSK/ha-ambient-display/issues/14"><img alt="Hardware validation pending" src="https://img.shields.io/badge/hardware-validation%20pending-lightgrey"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/issues/16"><img alt="Hardware validation pending" src="https://img.shields.io/badge/hardware-validation%20pending-lightgrey"></a>
 </p>
 <p align="center">
   <a href="#features">Features</a> · <a href="#installation">Installation</a> · <a href="#configuration">Configuration</a> · <a href="#compatibility">Compatibility</a> · <a href="#development">Development</a>
@@ -23,7 +23,10 @@
 
 A lightweight, Google Cast-powered ambient clock with optional weather and room-light-aware background darkness.
 
-**Status: v0.7.0 development alpha. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
+**Status: v0.8.0 beta candidate. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
+
+## Languages
+English · Magyar · Русский · Українська. The setup flow follows Home Assistant's language; each screen can follow HA or select its own language. Entity names, sensor values and automation message text are retained as supplied. See [beta installation](docs/BETA.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [language quick starts](docs/LANGUAGES.md).
 
 ## Installation
 

@@ -1,0 +1,26 @@
+name: Compatibility report
+description: Report results from one physical display
+title: "[Compatibility]: "
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Display model and firmware (if known)
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: HA Core and Ambient Display versions
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Installation, preview, Cast, recovery, touch, languages, reload and rollback (pass/fail/not tested)
+    validations:
+      required: true
+  - type: textarea
+    id: performance
+    attributes:
+      label: Observed performance and limitations (optional; no private data)
