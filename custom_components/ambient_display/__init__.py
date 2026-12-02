@@ -14,6 +14,7 @@ from .session import SessionManager
 from .messages import enabled_profiles, message_uid, register_actions, unregister_actions
 
 from .dashboard import register_dashboard, register_static, unregister_dashboard
+from .management import management_entities
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.BUTTON, Platform.SENSOR, Platform.SWITCH]
@@ -39,6 +40,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         settings["message_entities"][uid] = registered.entity_id
     try:
         manager = SessionManager(hass, entry, settings)
+        settings["management"] = management_entities(hass, entry, settings)
         dashboard = await register_dashboard(hass, settings)
         entry.runtime_data = {"dashboard": dashboard, "sessions": manager, "messages": {}, "message_actions": False}
     except Exception as err:

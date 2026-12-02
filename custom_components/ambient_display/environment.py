@@ -21,7 +21,8 @@ def candidates(states):
                              (CONF_PM25, "pm25"), (CONF_PM10, "pm10")):
                 if device_class == cls:
                     result[key].append(state.entity_id)
-            options = set(attrs.get("options") or ())
+            raw = attrs.get("options")
+            options = {value for value in raw if isinstance(value, str)} if isinstance(raw, (list, tuple, set, frozenset)) else set()
             if {"new_moon", "full_moon"}.issubset(options):
                 result[CONF_MOON].append(state.entity_id)
     return {key: sorted(set(values)) for key, values in result.items()}

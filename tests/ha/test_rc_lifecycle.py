@@ -10,7 +10,7 @@ class ReleaseLifecycleTests(unittest.IsolatedAsyncioTestCase):
         manager=SimpleNamespace(close=AsyncMock(),start=Mock())
         entry=SimpleNamespace(options={},data={"displays":["test"]})
         hass=SimpleNamespace(config_entries=SimpleNamespace(async_forward_entry_setups=AsyncMock(side_effect=RuntimeError("setup failed")),async_unload_platforms=AsyncMock(side_effect=RuntimeError("unload failed"))))
-        with patch.object(integration,"SessionManager",return_value=manager),patch.object(integration,"register_dashboard",AsyncMock(return_value=("dashboard","resource"))),patch.object(integration,"unregister_dashboard",AsyncMock()) as cleanup:
+        with patch.object(integration,"management_entities",return_value={}),patch.object(integration,"SessionManager",return_value=manager),patch.object(integration,"register_dashboard",AsyncMock(return_value=("dashboard","resource"))),patch.object(integration,"unregister_dashboard",AsyncMock()) as cleanup:
             with self.assertRaises(RuntimeError):
                 await integration.async_setup_entry(hass,entry)
             manager.close.assert_awaited_once()

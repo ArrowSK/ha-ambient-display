@@ -1,4 +1,9 @@
 # Changelog
+## 0.9.1 (RC hotfix)
+- Add native Controls dashboard tab with all-displays and per-display automatic casting switches, and manual Start buttons.
+- Ignore malformed options attributes during environmental discovery.
+- Test supported HA 2026.8.1 and Marketplace-era 2026.11.3 Core in CI.
+
 ## 0.9.0 (release candidate, unreleased)
 - Consolidate all prior development and public documentation history.
 - Preserve owned-resource cleanup on setup errors and avoid resuming automatic casting after unknown restored state.

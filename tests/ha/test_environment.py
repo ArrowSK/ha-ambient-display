@@ -34,3 +34,8 @@ class EnvironmentTests(unittest.TestCase):
         card = configuration({"animation_quality":"static","sun":"sun.sun"}, "UTC")["views"][0]["cards"][0]
         self.assertEqual(card["animation_quality"],"static")
         self.assertEqual(card["sun"],"sun.sun")
+
+    def test_malformed_options_do_not_break_setup(self):
+        data = [state("sensor.bad",options=[{"value":"new_moon"}]),state("sensor.numeric",options=12),
+                state("sensor.good",options=["new_moon","full_moon"])]
+        self.assertEqual(suggestions(data)["moon"],"sensor.good")

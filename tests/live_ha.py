@@ -43,6 +43,10 @@ async def main(directory):
         cfg=await data.dashboards[DASHBOARD_PATH].async_load(False)
         assert cfg["views"][1]["path"]==view_path(entry.data,"ci-display")
         assert cfg["views"][1]["cards"][0]["font_color"]=="amber"
+        assert cfg["views"][-1]["path"]=="controls"
+        master=cfg["views"][-1]["cards"][0]["entities"][0]["entity"]
+        assert hass.states.get(master) is not None
+        assert hass.states.get(master).state=="unavailable" # Explicit auto opt-in remains off
         assert hass.services.has_service("ambient_display","show_message")
         await hass.services.async_call("ambient_display","show_message",{"display":target.entity_id,"message":"CI test","duration":5},blocking=True)
         sensor=cfg["views"][1]["cards"][0]["message_entity"]

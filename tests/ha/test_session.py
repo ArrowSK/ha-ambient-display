@@ -107,3 +107,22 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
             m.entry.async_create_background_task.assert_not_called()
             await m.close()
             current.assert_called_once()
+
+    async def test_master_pause_all_cancels_pending_without_stopping_media(self):
+        from custom_components.ambient_display.session import Session
+        from custom_components.ambient_display.switch import AllAutoDisplay
+        m,s,states=self.make_manager()
+        m.sessions["second"]=Session("second",enabled=True)
+        master=AllAutoDisplay(m,SimpleNamespace(entry_id="test"))
+        with patch("custom_components.ambient_display.session.async_call_later",return_value=Mock()):
+            m.evaluate(s)
+            cancel=s.cancel_timer
+            self.assertTrue(master.is_on)
+            await master.async_turn_off()
+            cancel.assert_called_once()
+            self.assertFalse(master.is_on)
+            self.assertTrue(all(not item.enabled for item in m.sessions.values()))
+            m.hass.services.async_call.assert_not_called()
+            await master.async_turn_on()
+            self.assertTrue(all(item.enabled for item in m.sessions.values()))
+            await m.close()

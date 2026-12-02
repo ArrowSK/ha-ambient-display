@@ -47,6 +47,7 @@ class SessionManager:
         self.closed = False
         self.ready = False
         self.start_unsub = None
+        self.master_notify = None
         self.locks = {uid: asyncio.Lock() for uid in self.sessions}
 
     @property
@@ -169,6 +170,15 @@ class SessionManager:
         self.evaluate(session)
         if session.notify:
             session.notify()
+        if self.master_notify:
+            self.master_notify()
+
+    @callback
+    def set_all_enabled(self, enabled):
+        if enabled and not self.allowed:
+            raise HomeAssistantError("Enable automatic casting in integration configuration first.")
+        for uid in self.sessions:
+            self.set_enabled(uid, enabled)
 
     @callback
     def evaluate_all(self):
@@ -283,6 +293,7 @@ class SessionManager:
     async def close(self):
         self.closed = True
         self.ready = False
+        self.master_notify = None
         if self.start_unsub:
             self.start_unsub()
             self.start_unsub = None

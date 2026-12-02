@@ -4,7 +4,7 @@
 <h1 align="center">Ambient Display</h1>
 <p align="center"><strong>Weather-aware ambient screens for Home Assistant</strong></p>
 <p align="center">
-  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/17"><img alt="Release candidate" src="https://img.shields.io/badge/development-v0.9.0%20release%20candidate-orange"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/17"><img alt="Release candidate" src="https://img.shields.io/badge/development-v0.9.1%20release%20candidate-orange"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Amain"><img alt="Main branch CI" src="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3b82a0"></a>
   <a href="https://hacs.xyz/"><img alt="Marketplace custom integration" src="https://img.shields.io/badge/Marketplace-custom%20integration-41BDF5"></a>
@@ -23,7 +23,7 @@
 
 A lightweight, Google Cast-powered ambient clock with optional weather and room-light-aware background darkness.
 
-**Status: v0.9.0 release candidate. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
+**Status: v0.9.1 release candidate. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
 
 ## Release qualification
 Runtime/package revision `3348b70` passed [all five CI jobs](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389872) and [both official distribution checks](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389895), 71 automated unit/adapter tests (17 Python, 22 JS, 32 HA API), 384 responsive browser cases and the isolated Core 2026.8.1 lifecycle. [Candidate archive + checksum](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389872/artifacts/15635704029), expires 2 March 2027. Later test-only commit `b0b9e8f` also passed live HA, browser and distribution checks; its HA adapter job encountered a GHCR image download EOF before tests and was retried. The distributable code is unchanged by that test-only commit. Test harness emits a temporary-directory cleanup warning, not an integration runtime failure. Physical device compatibility, actual prior-version upgrade/rollback, options-flow qualification, independent audit and hardware benchmarks remain pending.
@@ -38,7 +38,7 @@ English · Magyar · Русский · Українська. The setup flow foll
 
 ## Installation
 
-The v0.9.0 release candidate package is built by [GitHub Actions](https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Amain) after software qualification. The prior v0.8.0 package remains available for rollback. GitHub Actions artifacts expire; this is not a permanent published release. Follow the controlled beta guide on an isolated HA instance.
+The v0.9.1 release candidate package is built by [GitHub Actions](https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Amain) after software qualification. The prior v0.8.0 package remains available for rollback. GitHub Actions artifacts expire; this is not a permanent published release. Follow the controlled beta guide on an isolated HA instance.
 
 1. Back up Home Assistant. Use a test instance if possible. Target Core 2026.8 or newer; the first compatibility target is 2026.8.1.
 2. On HA 2026.11 or newer, open Settings → Marketplace → Add from a GitHub link, enter `https://github.com/ArrowSK/ha-ambient-display`, and select **Integration** (not Dashboard). Add and install the `main` candidate. On older HA versions use HACS custom repositories, category Integration. Follow any restart prompt. This is an RC test installation, not a stable release.
@@ -50,6 +50,8 @@ The v0.9.0 release candidate package is built by [GitHub Actions](https://github
 No YAML, extra packages, processes, external APIs or persistent polling by default. Storage-mode dashboard resources are required. The integration creates its own ephemeral preview and registers only its own frontend resource; it does not edit existing dashboards. Use the standard native Cast transport, which uses Home Assistant's built-in Cast authentication and system user. The full HA frontend is still loaded by native Cast; a lightweight independent receiver is a future investigation, not a feature of this version.
 
 ## Configuration
+
+The **Controls** dashboard tab provides a master Automatic casting switch and per-display Auto and Start controls. Off pauses future automatic Cast requests for all displays; it does not stop existing playback. On resumes all selected displays, subject to the existing global opt-in and safety guards. This separate native HA view is never cast to the screen.
 
 ### Environmental sources
 Native HA weather, Sun, Moon, AQI and particulate sensors are supported. Select the AQI scale documented by the source; unknown scales show a number without category. Unitless PM values are not concentrations. Lunar phase and position are separate. A compact, phase-specific SVG pictogram and localized phase label are shown when a valid phase sensor is available and astronomy is enabled, even without position data. Symbols use conventional northern-hemisphere illumination, not exact apparent orientation. Optional elevation/azimuth sensors must report degrees. Missing and expired readings are omitted. HA report times are not guaranteed measurement times.

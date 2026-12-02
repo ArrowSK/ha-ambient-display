@@ -26,6 +26,15 @@ def configuration(settings, timezone):
                 selected["message_entity"] = settings["message_entities"][uid]
             views.append({"title": profile.get("title","Display"), "path": view_path(settings,uid),
                           "type":"panel", "cards":[selected]})
+    management = settings.get("management")
+    if management:
+        cards = [{"type":"entities", "title":"Automatic casting", "show_header_toggle":False,
+                  "entities":[{"entity":management["master"],"name":"All displays"}]},
+                 {"type":"markdown","content":"Switch off to pause automatic casting on every display. Switch on to resume all selected displays. Existing playback is not stopped. Automatic casting must be enabled in the integration configuration. Manual Start remains available."}]
+        for row in management["rows"]:
+            cards.append({"type":"entities","title":row["name"],"show_header_toggle":False,
+                          "entities":[{"entity":row["auto"],"name":"Automatic casting"},{"entity":row["start"],"name":"Start display"}]})
+        views.append({"title":"Controls","path":"controls","icon":"mdi:tune","cards":cards})
     return {"title":"Ambient Display","views":views}
 
 class AmbientDashboard(LovelaceConfig):
