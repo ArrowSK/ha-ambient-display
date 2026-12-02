@@ -17,7 +17,7 @@ class PackagingTests(unittest.TestCase):
         for name in ("__init__.py","config_flow.py","services.yaml","frontend/clock.js","translations/en.json","translations/hu.json","translations/ru.json","translations/uk.json"):
             self.assertTrue((root/name).is_file(),name)
     def test_brand_png(self):
-        data=(ROOT/"brand/icon.png").read_bytes()
+        data=(ROOT/"custom_components/ambient_display/brand/icon.png").read_bytes()
         self.assertEqual(data[:8],b"\x89PNG\r\n\x1a\n")
         self.assertEqual(struct.unpack(">II",data[16:24]),(128,128))
         pos=8
