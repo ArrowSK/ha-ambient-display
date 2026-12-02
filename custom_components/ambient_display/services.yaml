@@ -20,6 +20,7 @@ show_message:
       default: info
       selector:
         select:
+          translation_key: message_level
           options:
             - info
             - warning

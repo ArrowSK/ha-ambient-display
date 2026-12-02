@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}ambient-display-clock{display:block;width:100%;height:100%}</style><script src="../../custom_components/ambient_display/frontend/clock.js"></script></head><body><script>
+window.runChecks=()=>{
+ const card=document.createElement("ambient-display-clock");document.body.appendChild(card);
+ const root=card.shadowRoot,select=s=>root.querySelector(s),clock=select(".clock"),details=select(".details"),screen=select(".screen");
+ const check=(v,m)=>{if(!v)throw Error(innerWidth+"×"+innerHeight+": "+m)};
+ const data={language:"en-GB",config:{time_zone:"UTC",unit_system:{temperature:"°C"}},states:{
+ "weather.test":{state:"lightning-rainy",attributes:{temperature:-12,humidity:85,wind_speed:26,wind_speed_unit:"km/h"}},
+ "sun.test":{state:"above_horizon",attributes:{elevation:22,azimuth:180}},
+ "sensor.moon":{state:"waxing_gibbous"},"sensor.lux":{state:"500"},"sensor.aqi":{state:"81"},"sensor.pm25":{state:"32",attributes:{unit_of_measurement:"µg/m³"}},"sensor.pm10":{state:"41",attributes:{unit_of_measurement:"µg/m³"}},
+ "binary_sensor.warning":{state:"on",attributes:{friendly_name:"Regional severe weather warning"}},
+ "sensor.message":{state:"active",attributes:{message:"A long test message. ".repeat(7),level:"urgent",expires_at:new Date(Date.now()+300000-1000).toISOString()}}
+ },callService:async()=>{}};
+ const widgets=[],controls=[];
+ for(let i=0;i<6;i++){const id="sensor.widget"+i;widgets.push(id);data.states[id]={state:"22.8",attributes:{friendly_name:"Room temperature sensor "+i,unit_of_measurement:"°C"}}}
+ for(let i=0;i<4;i++){const id="light.room"+i;controls.push(id);data.states[id]={state:i%2?"on":"off"}}
+ let count=0,minClock=Infinity,minDetails=Infinity,minRatio=Infinity;
+ const lum=rgb=>rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+ const rgb=css=>css.match(/[\d.]+/g).map(Number);
+ for(const language of ["en","hu","ru","uk"])for(const font_family of ["system","humanist","serif","mono"])for(const clock_format of ["24h","12h"])for(const layout of ["center","left","right"]){
+ card.setConfig({time_zone:"UTC",language,font_family,clock_format,layout,font_color:"amber",animation_quality:"static",weather:"weather.test",sun:"sun.test",moon:"sensor.moon",illuminance:"sensor.lux",aqi:"sensor.aqi",aqi_scale:"european",pm25:"sensor.pm25",pm10:"sensor.pm10",widgets,controls,warning_entities:["binary_sensor.warning"],message_entity:"sensor.message"});
+ card.hass=data;
+ const box=screen.getBoundingClientRect(),fg=select(".foreground").getBoundingClientRect(),primary=select(".primary").getBoundingClientRect(),d=details.getBoundingClientRect();
+ const fs=parseFloat(getComputedStyle(clock).fontSize),ds=parseFloat(getComputedStyle(select(".environment")).fontSize);
+ check(fs>=42,"clock too small");check(ds>=16,"details too small");
+ check(clock.scrollWidth<=clock.clientWidth+1,"clock clipped horizontally");
+ check(primary.bottom<=box.bottom+1&&primary.top>=box.top,"primary clipped vertically");
+ check(fg.left>=box.left-1&&fg.right<=box.right+1,"foreground outside screen");
+ check(d.height>=45,"no useful secondary information area");
+ check(details.scrollWidth<=details.clientWidth+1,"horizontal detail overflow");
+ check(d.bottom<=box.bottom+1,"details outside screen");
+ const button=select(".control").getBoundingClientRect();check(button.width>=44&&button.height>=44,"touch target");
+ check(button.bottom<=fg.top+1,"touch controls overlap text");
+ details.scrollTop=details.scrollHeight;
+ check(details.scrollTop+details.clientHeight>=details.scrollHeight-2,"details unreachable");details.scrollTop=0;
+ const color=rgb(getComputedStyle(clock).color),back=rgb(getComputedStyle(select(".foreground")).backgroundColor);
+ check(back.length===4&&back[3]>=.82,"protected backdrop");
+ const ratio=(lum(color)+.05)/(lum([46,46,46])+.05);check(ratio>=7,"contrast");
+ minClock=Math.min(minClock,fs);minDetails=Math.min(minDetails,ds);minRatio=Math.min(minRatio,ratio);count++;
+ }
+ card.remove();return {size:innerWidth+"x"+innerHeight,cases:count,minClock,minDetails,minRatio};
+};</script></body></html>

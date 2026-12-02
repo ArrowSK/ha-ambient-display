@@ -49,7 +49,10 @@
           "controls": "Control entities (up to four; light group supported)",
           "widgets": "Additional read-only sensors (up to six)",
           "warning_entities": "Active warning binary sensors (up to three)",
-          "enable_messages": "Allow temporary automation messages on this display"
+          "enable_messages": "Allow temporary automation messages on this display",
+          "language": "Display language",
+          "font_family": "Font family",
+          "font_color": "Text colour (contrast protected)"
         }
       }
     },
@@ -112,7 +115,10 @@
           "controls": "Control entities (up to four; light group supported)",
           "widgets": "Additional read-only sensors (up to six)",
           "warning_entities": "Active warning binary sensors (up to three)",
-          "enable_messages": "Allow temporary automation messages on this display"
+          "enable_messages": "Allow temporary automation messages on this display",
+          "language": "Display language",
+          "font_family": "Font family",
+          "font_color": "Text colour (contrast protected)"
         }
       }
     },
@@ -122,6 +128,121 @@
     },
     "abort": {
       "no_displays": "No eligible Google Cast devices found."
+    }
+  },
+  "selector": {
+    "aqi_scale": {
+      "options": {
+        "unknown": "Unknown / source-specific (no category)",
+        "us": "US EPA AQI",
+        "european": "European AQI (Open-Meteo scale)",
+        "universal": "Universal AQI (source-specific)"
+      }
+    },
+    "animation_quality": {
+      "options": {
+        "auto": "Automatic (up to 30 FPS)",
+        "low": "Low (up to 15 FPS)",
+        "static": "Static (no animation)"
+      }
+    },
+    "profile_animation_quality": {
+      "options": {
+        "inherit": "Shared default",
+        "auto": "Automatic",
+        "low": "Low",
+        "static": "Static"
+      }
+    },
+    "clock_format": {
+      "options": {
+        "24h": "24-hour",
+        "12h": "12-hour"
+      }
+    },
+    "clock_style": {
+      "options": {
+        "classic": "Classic",
+        "bold": "Bold",
+        "compact": "Compact"
+      }
+    },
+    "layout": {
+      "options": {
+        "center": "Centered",
+        "left": "Left aligned",
+        "right": "Right aligned"
+      }
+    },
+    "controls_corner": {
+      "options": {
+        "left": "Top left",
+        "right": "Top right"
+      }
+    },
+    "language": {
+      "options": {
+        "auto": "Follow Home Assistant",
+        "en": "English",
+        "hu": "Magyar",
+        "ru": "Русский",
+        "uk": "Українська"
+      }
+    },
+    "message_level": {
+      "options": {
+        "info": "Information",
+        "warning": "Warning",
+        "urgent": "Urgent"
+      }
+    },
+    "font_family": {
+      "options": {
+        "system": "System sans-serif",
+        "humanist": "Humanist sans-serif",
+        "serif": "Serif",
+        "mono": "Monospace"
+      }
+    },
+    "font_color": {
+      "options": {
+        "white": "White",
+        "ivory": "Warm ivory",
+        "ice": "Ice blue",
+        "mint": "Soft mint",
+        "lavender": "Lavender",
+        "amber": "Warm amber"
+      }
+    }
+  },
+  "services": {
+    "show_message": {
+      "name": "Show display message",
+      "description": "Show a temporary message on a configured display without waking or recasting it.",
+      "fields": {
+        "display": {
+          "name": "Display"
+        },
+        "message": {
+          "name": "Message",
+          "description": "Plain text, maximum 160 characters. Do not include private information."
+        },
+        "level": {
+          "name": "Visual importance"
+        },
+        "duration": {
+          "name": "Duration"
+        }
+      }
+    },
+    "clear_message": {
+      "name": "Clear display message",
+      "description": "Clear the current temporary message on a configured display.",
+      "fields": {
+        "display": {
+          "name": "Display"
+        }
+      }
     }
   }
 }

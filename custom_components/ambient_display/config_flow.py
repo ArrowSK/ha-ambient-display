@@ -13,7 +13,7 @@ from .const import (
 )
 from .environment import suggestions
 from .discovery import displays
-from .profiles import DEFAULTS, valid_profile
+from .profiles import DEFAULTS, FONT_FAMILIES, FONT_COLORS, valid_profile
 
 def form(hass, current=None):
     """Build selectors with optional shared environment sources."""
@@ -45,20 +45,11 @@ def form(hass, current=None):
         marker = vol.Optional(key, description={"suggested_value": suggested}) if suggested else vol.Optional(key)
         schema[marker] = selector.EntitySelector(cfg)
     schema[vol.Required(CONF_AQI_SCALE, default=current.get(CONF_AQI_SCALE, "unknown"))] = selector.SelectSelector(
-        selector.SelectSelectorConfig(options=[
-            {"value": "unknown", "label": "Unknown / source-specific (no category)"},
-            {"value": "us", "label": "US EPA AQI"},
-            {"value": "european", "label": "European AQI (Open-Meteo scale)"},
-            {"value": "universal", "label": "Universal AQI (source-specific)"},
-        ])
+        selector.SelectSelectorConfig(options=["unknown","us","european","universal"], translation_key="aqi_scale")
     )
     schema[vol.Required(CONF_MODELLED_AQI, default=current.get(CONF_MODELLED_AQI, False))] = selector.BooleanSelector()
     schema[vol.Required(CONF_ANIMATION_QUALITY, default=current.get(CONF_ANIMATION_QUALITY, "auto"))] = selector.SelectSelector(
-        selector.SelectSelectorConfig(options=[
-            {"value": "auto", "label": "Automatic (adaptive, up to 30 FPS)"},
-            {"value": "low", "label": "Low (up to 15 FPS)"},
-            {"value": "static", "label": "Static (no animation)"},
-        ])
+        selector.SelectSelectorConfig(options=["auto","low","static"], translation_key="animation_quality")
     )
     schema[vol.Required(CONF_AUTO_CAST, default=current.get(CONF_AUTO_CAST, False))] = selector.BooleanSelector()
     schema[vol.Required(CONF_ALLOW_WAKE, default=current.get(CONF_ALLOW_WAKE, False))] = selector.BooleanSelector()
@@ -80,6 +71,9 @@ def profile_form(hass, current):
     current = {**DEFAULTS, **current}
     schema = {}
     choices = {
+        "font_family": [(v,v) for v in FONT_FAMILIES],
+        "font_color": [(v,v) for v in FONT_COLORS],
+        "language": [("auto",""),("en",""),("hu",""),("ru",""),("uk","")],
         "clock_format": [("24h","24-hour"),("12h","12-hour")],
         "clock_style": [("classic","Classic"),("bold","Bold"),("compact","Compact")],
         "layout": [("center","Centered"),("left","Left aligned"),("right","Right aligned")],
@@ -88,7 +82,7 @@ def profile_form(hass, current):
     }
     for key, values in choices.items():
         schema[vol.Required(key,default=current[key])] = selector.SelectSelector(
-            selector.SelectSelectorConfig(options=[{"value":v,"label":label} for v,label in values]))
+            selector.SelectSelectorConfig(options=[v for v,label in values],translation_key="profile_animation_quality" if key=="animation_quality" else key))
     for key in ("show_date","show_weather","show_environment","show_astronomy","inherit_lux","enable_controls","enable_messages"):
         schema[vol.Required(key,default=current[key])] = selector.BooleanSelector()
     for key,low,high in (("min_darkness",0,100),("max_darkness",0,100),("full_lux",1,10000)):

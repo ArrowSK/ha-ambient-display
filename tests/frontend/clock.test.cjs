@@ -10,7 +10,7 @@ function mount() {
   class Element {
     attachShadow() {
       this.shadowRoot={querySelector(selector){
-        if(!elements.has(selector)) elements.set(selector,{textContent:"",style:{}});
+        if(!elements.has(selector)) elements.set(selector,{textContent:"",style:{},attributes:{},setAttribute(name,value){this.attributes[name]=value;}});
         return elements.get(selector);
       }};
     }
@@ -60,7 +60,8 @@ test("native AQI scale, particulate units, sun and moon",()=>{
   assert.match(elements.get(".environment").textContent,/PM2\.5 15 µg\/m³/);
   assert.match(elements.get(".environment").textContent,/PM10 32 \(unitless\)/);
   assert.match(elements.get(".astronomy").textContent,/Sun 22° elevation, 180° azimuth/);
-  assert.match(elements.get(".astronomy").textContent,/full moon/);
+  assert.equal(elements.get(".moon-label").textContent,"full moon");
+  assert.equal(elements.get(".moon-phase").hidden,false);
 });
 test("stale, invalid and unknown-scale data are not misrepresented",()=>{
   const {card,elements}=mount();
@@ -111,4 +112,57 @@ test("unrelated HA updates skip work; configured values and minute refresh still
   card._tick();
   assert.equal(updates,2);
   card.disconnectedCallback();
+});
+
+test("four display languages, explicit override and English fallback",()=>{
+  const {card,elements}=mount();
+  const data=hass("0","sunny");
+  for(const [language,expected] of [["en","sunny"],["hu","Napos"],["ru","Солнечно"],["uk","Сонячно"]]){
+    card.setConfig({time_zone:"UTC",language,weather:"weather.home"});
+    card.hass=data;
+    assert.equal(elements.get(".weather").textContent,"12 °C · "+expected);
+  }
+  card.setConfig({time_zone:"UTC",language:"auto",weather:"weather.home"});
+  card.hass={...data,language:"uk-UA"};
+  assert.match(elements.get(".weather").textContent,/Сонячно/);
+  card.hass={...data,language:"de-DE"};
+  assert.match(elements.get(".weather").textContent,/sunny/);
+});
+
+test("eight distinct lunar pictograms without position data; missing or disabled phase hidden",()=>{
+  const {card,elements}=mount();
+  card.setConfig({time_zone:"UTC",moon:"sensor.moon",language:"en"});
+  const data=hass("0","sunny");
+  const paths=new Set();
+  for(const phase of ["new_moon","waxing_crescent","first_quarter","waxing_gibbous","full_moon","waning_gibbous","last_quarter","waning_crescent"]){
+    data.states["sensor.moon"]={state:phase};card.hass=data;
+    assert.equal(elements.get(".moon-phase").hidden,false);
+    assert.equal(elements.get(".moon-label").textContent,phase.replace(/_/g," "));
+    paths.add(elements.get(".moon-light").attributes.d);
+  }
+  assert.equal(paths.size,8);
+  assert.equal(elements.get(".astronomy").textContent,"");
+  card.setConfig({time_zone:"UTC",moon:"sensor.moon",language:"hu"});
+  assert.equal(elements.get(".moon-label").textContent,"Fogyó holdsarló");
+  card.setConfig({time_zone:"UTC",moon:"sensor.moon",show_astronomy:false});
+  assert.equal(elements.get(".moon-phase").hidden,true);
+  card.setConfig({time_zone:"UTC",moon:"sensor.moon"});
+  data.states["sensor.moon"]={state:"full_moon",last_updated:"2000-01-01T00:00:00Z"};card.hass=data;
+  assert.equal(elements.get(".moon-phase").hidden,true);
+  data.states["sensor.moon"]={state:"unavailable"};card.hass=data;
+  assert.equal(elements.get(".moon-label").textContent,"");
+  card.disconnectedCallback();
+});
+
+test("all approved foreground colours exceed 7:1 against maximum protected background",()=>{
+  const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define(){}},window:{}});
+  vm.runInContext(source,context);
+  const colors=vm.runInContext("FONT_COLORS",context);
+  const luminance=rgb=>rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+  const worst=luminance([46,46,46]); // 82% black over pure white, rounded up
+  for(const hex of Object.values(colors)){
+    const rgb=hex.slice(1).match(/../g).map(v=>parseInt(v,16));
+    assert.ok((luminance(rgb)+.05)/(worst+.05)>=7,hex);
+  }
+  assert.equal(vm.runInContext('safeChoice(FONT_COLORS,"#000","white")',context),"#ffffff");
 });

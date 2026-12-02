@@ -1,0 +1,21 @@
+name: Translation correction
+description: Suggest wording in English, Hungarian, Russian or Ukrainian
+title: "[Translation]: "
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - English
+        - Magyar
+        - Русский
+        - Українська
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Current text, suggested text and context
+    validations:
+      required: true

@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Responsive typography</title></head><body><pre id="result">PENDING</pre><script>
+const sizes=[[1024,600],[800,480],[640,360],[360,640]],results=[];
+function next(i){
+ if(i===sizes.length){document.getElementById("result").textContent="RESPONSIVE_PASS "+JSON.stringify(results);return}
+ const frame=document.createElement("iframe");frame.width=sizes[i][0];frame.height=sizes[i][1];frame.style.border="0";
+ frame.onload=()=>{try{results.push(frame.contentWindow.runChecks());frame.remove();next(i+1)}catch(e){document.getElementById("result").textContent="RESPONSIVE_FAIL "+e.message}};
+ frame.src="responsive-fixture.html";document.body.appendChild(frame);
+}next(0);
+</script></body></html>
