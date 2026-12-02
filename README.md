@@ -4,7 +4,7 @@
 <h1 align="center">Ambient Display</h1>
 <p align="center"><strong>Weather-aware ambient screens for Home Assistant</strong></p>
 <p align="center">
-  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/15"><img alt="Development alpha" src="https://img.shields.io/badge/development-v0.8.0%20beta%20candidate-orange"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/15"><img alt="Beta candidate" src="https://img.shields.io/badge/development-v0.8.0%20beta%20candidate-orange"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Adevelop%2Fv0.8.0"><img alt="Development branch CI" src="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml/badge.svg?branch=develop%2Fv0.8.0"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3b82a0"></a>
   <a href="https://hacs.xyz/"><img alt="HACS custom repository planned" src="https://img.shields.io/badge/HACS-custom%20repo%20planned-41BDF5"></a>
@@ -29,6 +29,8 @@ A lightweight, Google Cast-powered ambient clock with optional weather and room-
 English · Magyar · Русский · Українська. The setup flow follows Home Assistant's language; each screen can follow HA or select its own language. Entity names, sensor values and automation message text are retained as supplied. See [beta installation](docs/BETA.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [language quick starts](docs/LANGUAGES.md).
 
 ## Installation
+
+The [v0.8.0 candidate archive and checksum](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46931418526/artifacts/15634163285) passed automated packaging and browser checks. GitHub Actions artifacts expire; this is not a permanent published release. Follow the controlled beta guide on an isolated HA instance.
 
 1. Back up Home Assistant. Use a test instance if possible. Target Core 2026.8 or newer; the first compatibility target is 2026.8.1.
 2. Install the integration from a qualified release (not the development branch) via HACS custom repositories, category Integration, or copy the `custom_components/ambient_display` directory into your config directory and restart. This is a development build until the checkpoint passes.

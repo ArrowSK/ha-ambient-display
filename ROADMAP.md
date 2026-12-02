@@ -80,6 +80,7 @@
 - [x] English, Hungarian, Russian and Ukrainian setup, selector, action and display translations.
 - [x] Per-profile language selection and local fallback.
 - [x] Beta installation guide, troubleshooting, issue forms, packaging and brand asset.
-- [ ] Expanded CI, package validation and HACS checks.
+- [x] v0.8.0 code CI passed (6879e5d, 65 tests, Chrome smoke, structural HACS checks and ZIP integrity/upload; run 46931418526).
+- [ ] Official HACS distribution validation and installation on a qualified distribution revision.
 - [ ] Initial real HA install and both reference display checks; independent beta feedback.
 - [ ] Publish prerelease only after initial qualification; no production installation without consent.
