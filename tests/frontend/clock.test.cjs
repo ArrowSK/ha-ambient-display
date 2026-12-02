@@ -92,3 +92,23 @@ test("modelled attribution, freshness and native precedence",()=>{
   card.hass=data;
   assert.equal(elements.get(".environment").textContent,"");
 });
+
+test("unrelated HA updates skip work; configured values and minute refresh still update",()=>{
+  const {card,elements}=mount();
+  const data=hass("0","sunny");
+  card.hass=data;
+  let updates=0;
+  const original=card._update.bind(card);
+  card._update=()=>{updates++;original();};
+  for(let i=0;i<1000;i++){
+    card.hass={...data,states:{...data.states,"sensor.unrelated":{state:String(i)}}};
+  }
+  assert.equal(updates,0);
+  data.states["sensor.lux"].state="500";
+  card.hass=data;
+  assert.equal(updates,1);
+  assert.equal(elements.get(".sky").style.opacity,"1");
+  card._tick();
+  assert.equal(updates,2);
+  card.disconnectedCallback();
+});

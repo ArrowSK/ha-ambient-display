@@ -91,3 +91,19 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(m.eligibility(s)[0],"paused")
         with self.assertRaises(Exception):
             m.set_enabled("uid",True)
+
+    async def test_cancelled_callback_does_not_clear_new_timer(self):
+        m,s,states=self.make_manager()
+        with patch("custom_components.ambient_display.session.async_call_later",side_effect=lambda *a:Mock()) as later:
+            m.evaluate(s)
+            obsolete=later.call_args.args[2]
+            states["media_player.display"].state="playing"
+            m.evaluate(s)
+            states["media_player.display"].state="idle"
+            m.evaluate(s)
+            current=s.cancel_timer
+            obsolete(None)
+            self.assertIs(s.cancel_timer,current)
+            m.entry.async_create_background_task.assert_not_called()
+            await m.close()
+            current.assert_called_once()

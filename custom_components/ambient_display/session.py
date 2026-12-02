@@ -46,6 +46,7 @@ class SessionManager:
         self.state_unsub = None
         self.closed = False
         self.ready = False
+        self.start_unsub = None
         self.locks = {uid: asyncio.Lock() for uid in self.sessions}
 
     @property
@@ -68,10 +69,11 @@ class SessionManager:
         if self.hass.is_running:
             self.started(None)
         else:
-            self.unsub.append(self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, self.started))
+            self.start_unsub = self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, self.started)
 
     @callback
     def started(self, _event):
+        self.start_unsub = None
         if self.closed:
             return
         self.ready = True
@@ -203,9 +205,9 @@ class SessionManager:
         self.update_status(session,"waiting" if session.attempts == 0 else "retry_backoff")
         @callback
         def fire(_now):
-            session.cancel_timer = None
             if self.closed or generation != session.generation:
                 return
+            session.cancel_timer = None
             session.task = self.entry.async_create_background_task(
                 self.hass, self.attempt(session,generation), "Ambient Display automatic cast")
         session.cancel_timer = async_call_later(self.hass,delay,fire)
@@ -281,6 +283,9 @@ class SessionManager:
     async def close(self):
         self.closed = True
         self.ready = False
+        if self.start_unsub:
+            self.start_unsub()
+            self.start_unsub = None
         if self.state_unsub:
             self.state_unsub()
             self.state_unsub = None
@@ -295,3 +300,6 @@ class SessionManager:
                 tasks.append(session.task)
         if tasks:
             await asyncio.gather(*tasks,return_exceptions=True)
+        for session in self.sessions.values():
+            session.task = None
+            session.notify = None

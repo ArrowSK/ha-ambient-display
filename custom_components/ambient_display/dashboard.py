@@ -65,10 +65,11 @@ async def register_dashboard(hass, settings):
     matches = [item for item in resources.async_items() if item.get("url") == RESOURCE_URL]
     if any(item.get("type") != "module" for item in matches) or len(matches) > 1:
         raise HomeAssistantError("Ambient Display resource collision; no resource was overwritten.")
-    resource_id = matches[0]["id"] if matches else (await resources.async_create_item(
+    # Existing matching resources are borrowed, not owned; never delete them.
+    dashboard = AmbientDashboard(hass, settings)
+    resource_id = None if matches else (await resources.async_create_item(
         {"res_type": "module", "url": RESOURCE_URL}
     ))["id"]
-    dashboard = AmbientDashboard(hass, settings)
     try:
         frontend.async_register_built_in_panel(
             hass, "lovelace", sidebar_title="Ambient Display", sidebar_icon=ICON,
@@ -76,7 +77,7 @@ async def register_dashboard(hass, settings):
         )
         data.dashboards[DASHBOARD_PATH] = dashboard
     except Exception:
-        if not matches:
+        if resource_id is not None:
             await resources.async_delete_item(resource_id)
         raise
     return dashboard, resource_id
@@ -88,7 +89,7 @@ async def unregister_dashboard(hass, dashboard, resource_id):
         data.dashboards.pop(DASHBOARD_PATH)
         frontend.async_remove_panel(hass, DASHBOARD_PATH, warn_if_unknown=False)
     resources = data.resources
-    if isinstance(resources, ResourceStorageCollection):
+    if resource_id is not None and isinstance(resources, ResourceStorageCollection):
         await resources.async_get_info()
         if any(item.get("id") == resource_id and item.get("url") == RESOURCE_URL
                and item.get("type") == "module" for item in resources.async_items()):

@@ -112,6 +112,8 @@ def register_actions(hass, entities):
     async def clear(call):
         resolve(hass,entities,call.data[TARGET]).clear()
 
+    if hass.services.has_service(DOMAIN,SHOW) or hass.services.has_service(DOMAIN,CLEAR):
+        raise HomeAssistantError("Ambient Display action name collision; no existing action was overwritten.")
     async_register_admin_service(hass,DOMAIN,SHOW,show,SHOW_SCHEMA)
     try:
         async_register_admin_service(hass,DOMAIN,CLEAR,clear,CLEAR_SCHEMA)
