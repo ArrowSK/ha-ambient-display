@@ -5,7 +5,7 @@ This checklist distinguishes automated software tests from physical qualificatio
 ## Software
 - [x] Unit, HA API, Chrome layout (384 cases), locale and contrast tests.
 - [x] Isolated running HA Core with synthetic Cast registry, real configuration flow, message, reload and removal. No real device calls.
-- [x] Official hassfest and HACS checks passed, no ignored checks. Actual HACS install still pending; default branch remains documentation only.
+- [x] Official hassfest and HACS checks passed, no ignored checks. Actual Marketplace/HACS install still pending; default branch now contains the candidate for controlled testing.
 - [x] Archive integrity and checksum; clean source install and removal tested on isolated HA.
 - [ ] Actual previous-package upgrade/rollback and options wizard verification.
 - [ ] Independent review of auth boundaries, host dependencies, disclosure and diagnostics.
@@ -17,7 +17,7 @@ Back up HA. Use an isolated instance if possible; otherwise explicitly approve a
 Measure same HA workload baseline/active per BENCHMARKS.md. Record CPU/RSS and recovery latency, actual visual quality and touch. Verify playback, voice, timers, network outage and restart coexistence. 72-hour recovery check, 168-hour final soak, zero unresolved high/critical defects. Record unknown where instrumentation is unavailable.
 
 ## Distribution
-Only after initial running-HA and physical checks: merge consolidated PR, create prerelease with immutable artifact and checksum, test HACS custom install. Only after full qualification: stable 1.0.0, accurate compatibility matrix, release notes, HACS catalog submission. Never claim catalog approval in advance.
+Default branch promotion enables custom-link installation for controlled physical tests. Create an immutable prerelease after initial physical checks; verify actual Marketplace/HACS installation. Only after full qualification: stable 1.0.0, accurate compatibility matrix, release notes, HACS catalog submission. Never claim catalog approval in advance.
 
 ## Rollback
 Disable automatic Cast, exit using native receiver controls, remove integration entry and verify owned panel/resource/actions disappear; preserve borrowed resources. Uninstall only its directory or revert to previous known-good package and restart. Restore a backup if required. Config schema remains version 1; newly added optional settings default safely. Do not modify .storage directly.
