@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Atmospheric browser smoke</title>
+<style>body{margin:0;background:#000}ambient-display-clock{display:block;width:1024px;height:600px}</style>
+<script src="../../custom_components/ambient_display/frontend/clock.js"></script></head><body>
+<div id="result">PENDING</div>
+<script>
+(async function(){
+  const result=document.getElementById("result");
+  let card;
+  function check(condition,label){if(!condition)throw Error(label);}
+  try{
+    card=document.createElement("ambient-display-clock");
+    card.setConfig({time_zone:"UTC",animation_quality:"static",weather:"weather.test",sun:"sun.test",illuminance:"sensor.lux",moon:"sensor.moon",moon_elevation:"sensor.moon_el",moon_azimuth:"sensor.moon_az"});
+    document.body.appendChild(card);
+    function state(weather,lux,elevation){
+      return {language:"en-GB",config:{time_zone:"UTC",unit_system:{temperature:"°C"}},states:{
+        "weather.test":{state:weather,attributes:{temperature:10}},
+        "sun.test":{state:elevation>0?"above_horizon":"below_horizon",attributes:{elevation,azimuth:180}},
+        "sensor.lux":{state:String(lux)},
+        "sensor.moon":{state:"full_moon"},
+        "sensor.moon_el":{state:"30",attributes:{unit_of_measurement:"°"}},
+        "sensor.moon_az":{state:"270",attributes:{unit_of_measurement:"°"}}
+      }};
+    }
+    const root=card.shadowRoot,canvas=root.querySelector("canvas");
+    card.hass=state("sunny",500,30);
+    check(card._renderer.ctx!==null,"Canvas 2D context");
+    check(canvas.width>0&&canvas.width<=640&&canvas.height>0&&canvas.height<=360,"bounded static canvas");
+    const context=canvas.getContext("2d");
+    function sample(){return Array.from(context.getImageData(0,0,canvas.width,canvas.height).data).reduce((a,v,i)=>(a+v*(i%13+1))>>>0,0);}
+    const day=sample();
+    card.hass=state("clear-night",500,-30);check(sample()!==day,"night changes real canvas pixels");
+    const scenes=["sunny","clear-night","partlycloudy","cloudy","fog","hail","lightning","lightning-rainy","pouring","rainy","snowy","snowy-rainy","windy","windy-variant","exceptional"];
+    const signatures=new Set();
+    for(const scene of scenes){
+      card.hass=state(scene,500,15);
+      check(card._renderer.ctx!==null,"render "+scene);
+      signatures.add(sample());
+      check(card._renderer.timer===null,"static mode scheduled a frame");
+    }
+    check(signatures.size>=10,"weather conditions should produce distinct real pixels");
+    const fg=root.querySelector(".foreground"),clock=root.querySelector(".clock"),sky=root.querySelector(".sky");
+    card.hass=state("snowy",500,15);
+    const before=getComputedStyle(clock).color;
+    card.hass=state("snowy",0,15);
+    check(sky.style.opacity==="0.03","dark room opacity");
+    check(getComputedStyle(fg).opacity==="1"&&getComputedStyle(clock).color===before,"foreground contrast independent");
+    check(/^\d{2}:\d{2}$/.test(clock.textContent),"clock still renders");
+    card.setConfig({...card._config,animation_quality:"low"});
+    check(card._renderer.timer!==null,"low mode schedules animation");
+    card.remove();
+    check(card._renderer.timer===null&&!card._renderer.active,"disconnection cleanup");
+    result.textContent="BROWSER_SMOKE_PASS";
+  }catch(error){if(card)card.remove();result.textContent="BROWSER_SMOKE_FAIL: "+error.message;}
+})();
+</script></body></html>

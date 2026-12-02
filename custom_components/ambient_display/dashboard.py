@@ -9,11 +9,11 @@ from homeassistant.components.lovelace.resources import ResourceStorageCollectio
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.json import json_bytes, json_fragment
 
-from .const import CONF_AQI_SCALE, ENVIRONMENT_KEYS, DASHBOARD_PATH, ICON, RESOURCE_URL, VIEW_PATH
+from .const import CONF_ANIMATION_QUALITY, CONF_AQI_SCALE, ENVIRONMENT_KEYS, DASHBOARD_PATH, ICON, RESOURCE_URL, VIEW_PATH
 
 def configuration(settings, timezone):
     card = {"type": "custom:ambient-display-clock", "time_zone": timezone}
-    for key in (*ENVIRONMENT_KEYS, CONF_AQI_SCALE, "modelled_entity"):
+    for key in (*ENVIRONMENT_KEYS, CONF_AQI_SCALE, CONF_ANIMATION_QUALITY, "modelled_entity"):
         if settings.get(key):
             card[key] = settings[key]
     return {"title": "Ambient Display", "views": [

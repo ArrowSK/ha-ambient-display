@@ -22,3 +22,5 @@ ENVIRONMENT_KEYS = (
 )
 CONF_MODELLED_AQI = "modelled_aqi"
 MODELLED_SOURCE = "Open-Meteo / CAMS (modelled)"
+
+CONF_ANIMATION_QUALITY = "animation_quality"

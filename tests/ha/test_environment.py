@@ -29,3 +29,8 @@ class EnvironmentTests(unittest.TestCase):
         self.assertFalse(use_modelled({}))
         self.assertFalse(use_modelled({"modelled_aqi": True, "aqi": "sensor.native"}))
         self.assertTrue(use_modelled({"modelled_aqi": True}))
+
+    def test_animation_quality_mapping(self):
+        card = configuration({"animation_quality":"static","sun":"sun.sun"}, "UTC")["views"][0]["cards"][0]
+        self.assertEqual(card["animation_quality"],"static")
+        self.assertEqual(card["sun"],"sun.sun")

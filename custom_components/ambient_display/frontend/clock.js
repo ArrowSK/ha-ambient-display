@@ -24,6 +24,288 @@ function aqiLabel(n,scale) {
   if(scale==="european") category=n<=20?"Good":n<=40?"Fair":n<=60?"Moderate":n<=80?"Poor":n<=100?"Very poor":"Extremely poor";
   return (labels[scale]||labels.unknown)+" "+rounded(n)+(category?" · "+category:"");
 }
+
+/* Atmospheric renderer: procedural, local, bounded canvas work. */
+const WEATHER_SCENES = Object.freeze({
+  "clear-night": {cloud:0, kind:"none", night:true},
+  sunny: {cloud:0, kind:"none"},
+  partlycloudy: {cloud:.36, kind:"none"},
+  "partly-cloudy": {cloud:.36, kind:"none"},
+  cloudy: {cloud:.82, kind:"none"},
+  fog: {cloud:.75, kind:"fog"},
+  hail: {cloud:.9, kind:"hail"},
+  lightning: {cloud:.95, kind:"none", storm:true},
+  "lightning-rainy": {cloud:.95, kind:"rain", storm:true, heavy:true},
+  pouring: {cloud:.92, kind:"rain", heavy:true},
+  rainy: {cloud:.78, kind:"rain"},
+  snowy: {cloud:.73, kind:"snow"},
+  "snowy-rainy": {cloud:.81, kind:"sleet"},
+  windy: {cloud:.12, kind:"wind"},
+  "windy-variant": {cloud:.63, kind:"wind"},
+  exceptional: {cloud:.55, kind:"none"},
+  unknown: {cloud:0, kind:"none"},
+});
+const MOON_FRACTIONS = Object.freeze({
+  new_moon:0, waxing_crescent:.25, first_quarter:.5, waxing_gibbous:.75,
+  full_moon:1, waning_gibbous:.75, last_quarter:.5, waning_crescent:.25,
+});
+const QUALITY = Object.freeze({
+  high:{fps:30, width:960, height:540, particles:72},
+  low:{fps:15, width:640, height:360, particles:32},
+  static:{fps:0, width:640, height:360, particles:24},
+});
+function clamp(n,lo,hi){return Math.max(lo,Math.min(hi,n));}
+function wrap(n,period){return ((n%period)+period)%period;}
+function mix(a,b,t){return a+(b-a)*t;}
+function mixColor(a,b,t){return a.map((v,i)=>Math.round(mix(v,b[i],t)));}
+function rgb(a){return "rgb("+a.join(",")+")";}
+function sceneSpec(condition) {
+  return Object.prototype.hasOwnProperty.call(WEATHER_SCENES,condition) ? WEATHER_SCENES[condition] : WEATHER_SCENES.unknown;
+}
+function skyPalette(elevation, condition, sunState) {
+  const night=[[5,12,29],[26,43,69]], twilight=[[37,41,76],[168,99,77]], day=[[35,86,135],[120,158,181]];
+  let a;
+  if(elevation===null) {
+    a=condition==="clear-night"||sunState==="below_horizon"?night:
+      condition==="sunny"||sunState==="above_horizon"?day:[[31,50,73],[75,96,110]];
+  } else if(elevation<-12) a=night;
+  else if(elevation<0) a=night.map((c,i)=>mixColor(c,twilight[i],clamp((elevation+12)/12,0,1)));
+  else a=twilight.map((c,i)=>mixColor(c,day[i],clamp(elevation/14,0,1)));
+  const cloud=sceneSpec(condition).cloud;
+  return a.map((c,i)=>mixColor(c,i?[74,87,101]:[34,47,63],cloud*.63));
+}
+function projectBody(elevation,azimuth) {
+  // Panoramic symbolic sky: N at left, E quarter, S centre, W three quarters.
+  if(elevation===null||azimuth===null||elevation<=0||elevation>90||azimuth<0||azimuth>360) return null;
+  return {x:(azimuth%360)/360,y:.70-(elevation/90)*.58};
+}
+function sceneFromStates(states,config) {
+  const weather=states[config.weather], sun=states[config.sun], moon=states[config.moon];
+  const condition=usable(weather,6)?weather.state:"unknown";
+  const sa=usable(sun,1)?sun.attributes||{}:{};
+  const me=states[config.moon_elevation],ma=states[config.moon_azimuth];
+  const degree=(s,h,lo,hi)=>usable(s,h)&&s.attributes&&s.attributes.unit_of_measurement==="°"?angle(s.state,lo,hi):null;
+  const phase=usable(moon,36)&&Object.prototype.hasOwnProperty.call(MOON_FRACTIONS,moon.state)?moon.state:null;
+  return {
+    condition, sunState:usable(sun,1)?sun.state:null,
+    sunElevation:angle(sa.elevation,-90,90), sunAzimuth:angle(sa.azimuth,0,360),
+    moonElevation:degree(me,2,-90,90), moonAzimuth:degree(ma,2,0,360), phase,
+  };
+}
+class AtmosphericRenderer {
+  constructor(canvas, host) {
+    this.canvas=canvas;
+    this.host=host;
+    this.ctx=null;
+    try {if(canvas&&typeof canvas.getContext==="function")this.ctx=canvas.getContext("2d");} catch(error) { /* CSS fallback */ }
+    this.epoch=Date.now();
+    this.scene=null;
+    this.palette=null;
+    this.mode="auto";
+    this.level="high";
+    this.timer=null;
+    this.dueAt=null;
+    this.active=false;
+    this.slow=0;
+    this._resize=()=>this.resize();
+    this._visibility=()=>this.refresh();
+    this._motion=()=>{this.cancel();this.resize();this.refresh();};
+    this._media=typeof window.matchMedia==="function"?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
+    // Fixed particle seeds, no random allocation on animation frames.
+    this.seeds=Array.from({length:72},(_,i)=>({x:((i*173.37+41)%997)/997,y:((i*97.61+13)%991)/991,s:.45+(i%7)*.14}));
+  }
+  effectiveQuality() {
+    if(this.mode==="static"||(this._media&&this._media.matches)) return "static";
+    return this.mode==="low"?"low":this.level;
+  }
+  setMode(mode) {
+    const next=["auto","low","static"].includes(mode)?mode:"auto";
+    if(next===this.mode) return;
+    this.mode=next;
+    this.level="high";
+    this.slow=0;
+    this.cancel();
+    if(this.active){this.resize();this.refresh();}
+  }
+  connect() {
+    if(!this.ctx||this.active) return;
+    this.active=true;
+    if(typeof ResizeObserver==="function"){
+      this.observer=new ResizeObserver(this._resize);
+      this.observer.observe(this.host);
+    } else if(window.addEventListener) window.addEventListener("resize",this._resize);
+    if(typeof document!=="undefined") document.addEventListener("visibilitychange",this._visibility);
+    if(this._media) {
+      if(this._media.addEventListener)this._media.addEventListener("change",this._motion);
+      else if(this._media.addListener)this._media.addListener(this._motion);
+    }
+    this.resize();
+    this.refresh();
+  }
+  disconnect() {
+    this.active=false;
+    this.cancel();
+    if(this.observer){this.observer.disconnect();this.observer=null;}
+    else if(window.removeEventListener)window.removeEventListener("resize",this._resize);
+    if(typeof document!=="undefined")document.removeEventListener("visibilitychange",this._visibility);
+    if(this._media) {
+      if(this._media.removeEventListener)this._media.removeEventListener("change",this._motion);
+      else if(this._media.removeListener)this._media.removeListener(this._motion);
+    }
+  }
+  visible(){return this.active&&(typeof document==="undefined"||!document.hidden);}
+  cancel(){if(this.timer!==null){clearTimeout(this.timer);this.timer=null;}this.dueAt=null;}
+  resize() {
+    if(!this.ctx||!this.active)return;
+    const q=QUALITY[this.effectiveQuality()];
+    const w=this.host.clientWidth||q.width,h=this.host.clientHeight||q.height;
+    const scale=Math.min(1,q.width/w,q.height/h);
+    const cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+    if(this.canvas.width!==cw||this.canvas.height!==ch){this.canvas.width=cw;this.canvas.height=ch;}
+    this.refresh();
+  }
+  setScene(scene) {
+    const key=JSON.stringify(scene);
+    if(key===this.key)return;
+    const now=Date.now();
+    const next=skyPalette(scene.sunElevation,scene.condition,scene.sunState);
+    const previous=this.paletteAt(now);
+    this.scene=scene;this.key=key;
+    this.palette=next;
+    this.fromPalette=previous||next;
+    this.paletteStarted=now;
+    this.transition=!!previous&&JSON.stringify(previous)!==JSON.stringify(next);
+    if(this.active)this.refresh();
+  }
+  paletteAt(now) {
+    if(!this.palette)return null;
+    if(!this.transition||this.effectiveQuality()==="static")return this.palette;
+    const t=clamp((now-this.paletteStarted)/1800,0,1);
+    if(t>=1){this.transition=false;return this.palette;}
+    const eased=t*t*(3-2*t);
+    return this.palette.map((c,i)=>mixColor(this.fromPalette[i],c,eased));
+  }
+  moving(now) {
+    if(!this.scene||this.effectiveQuality()==="static")return false;
+    const s=sceneSpec(this.scene.condition);
+    return (this.transition&&now-this.paletteStarted<1800)||s.cloud>0||s.kind!=="none"||!!s.storm;
+  }
+  refresh() {
+    this.cancel();
+    if(!this.ctx||!this.visible()||!this.scene)return;
+    this.frame();
+  }
+  frame() {
+    this.timer=null;
+    if(!this.visible()||!this.scene)return;
+    const started=Date.now();
+    const lateness=this.dueAt===null?0:Math.max(0,started-this.dueAt);
+    this.dueAt=null;
+    try {this.draw(started);} catch(error) {
+      // Canvas failures degrade to the existing CSS sky; never break the clock.
+      this.ctx=null;
+      this.canvas.style.display="none";
+      this.disconnect();
+      return;
+    }
+    let q=QUALITY[this.effectiveQuality()];
+    const elapsed=Date.now()-started;
+    if(this.mode==="auto"&&q.fps>0){
+      this.slow=elapsed+lateness>1000/q.fps*.8?this.slow+1:Math.max(0,this.slow-1);
+      if(this.slow>=8){
+        this.level=this.level==="high"?"low":"static";this.slow=0;
+        this.resize();return;
+      }
+    }
+    q=QUALITY[this.effectiveQuality()];
+    if(q.fps&&this.moving(Date.now())&&this.visible()){
+      const delay=Math.max(4,1000/q.fps-elapsed);
+      this.dueAt=Date.now()+delay;
+      this.timer=setTimeout(()=>this.frame(),delay);
+    }
+  }
+  draw(now) {
+    const x=this.ctx,W=this.canvas.width,H=this.canvas.height,s=this.scene;
+    const spec=sceneSpec(s.condition),quality=this.effectiveQuality(),q=QUALITY[quality];
+    const t=quality==="static"?0:Math.max(0,now-this.epoch)/1000;
+    const palette=this.paletteAt(now);
+    const grad=x.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,rgb(palette[0]));grad.addColorStop(1,rgb(palette[1]));
+    x.globalAlpha=1;x.fillStyle=grad;x.fillRect(0,0,W,H);
+    const night=s.sunElevation!==null?s.sunElevation<-6:s.condition==="clear-night"||s.sunState==="below_horizon";
+    if(night&&spec.cloud<.7){
+      x.fillStyle="#e0e9fb";x.globalAlpha=.52*(1-spec.cloud);
+      for(let i=0;i<36;i++){const p=this.seeds[i];x.fillRect(p.x*W,p.y*H*.62,Math.max(1,W/850),Math.max(1,W/850));}
+      x.globalAlpha=1;
+    }
+    const sun=projectBody(s.sunElevation,s.sunAzimuth);
+    const moon=projectBody(s.moonElevation,s.moonAzimuth);
+    if(sun&&spec.cloud<.9){
+      x.globalAlpha=1-spec.cloud*.7;x.fillStyle="#ffdfaa";
+      x.beginPath();x.arc(sun.x*W,sun.y*H,H*.054,0,Math.PI*2);x.fill();x.globalAlpha=1;
+    }
+    if(moon&&s.phase&&s.phase!=="new_moon"&&spec.cloud<.9){
+      const r=H*.045,cx=moon.x*W,cy=moon.y*H;
+      const fraction=MOON_FRACTIONS[s.phase],waxing=!s.phase.startsWith("waning")&&s.phase!=="last_quarter";
+      const side=waxing?1:-1;
+      x.globalAlpha=1-spec.cloud*.65;x.fillStyle="#dce8f2";
+      // Symbolic phase illumination, not a measured orientation or exact fraction.
+      x.beginPath();
+      if(s.phase==="full_moon")x.arc(cx,cy,r,0,Math.PI*2);
+      else {
+        x.moveTo(cx,cy-r);
+        x.arc(cx,cy,r,-Math.PI/2,Math.PI/2,!waxing);
+        const terminator=side*(1-2*fraction);
+        if(terminator===0)x.lineTo(cx,cy-r);
+        else x.ellipse(cx,cy,Math.abs(terminator)*r,r,0,Math.PI/2,3*Math.PI/2,terminator>0);
+      }
+      x.closePath();x.fill();x.globalAlpha=1;
+    }
+    if(spec.cloud>0){
+      x.fillStyle=night?"#8593a9":"#c4d2de";x.globalAlpha=.19+spec.cloud*.34;
+      const count=Math.ceil(spec.cloud*7);
+      for(let i=0;i<count;i++){
+        const p=this.seeds[i+7],cx=((p.x+t*.004*(spec.kind==="wind"?3:1))%1.35-.175)*W,cy=(.10+p.y*.23)*H;
+        x.beginPath();x.ellipse(cx,cy,W*(.13+p.s*.07),H*(.032+p.s*.025),0,0,Math.PI*2);x.fill();
+      }
+      x.globalAlpha=1;
+    }
+    for(let i=0;i<2;i++){
+      x.fillStyle=s.condition==="snowy"||s.condition==="snowy-rainy"?(i?"#506b81":"#8195a5"):(night?(i?"#142638":"#253e52"):(i?"#294a59":"#456675"));
+      x.beginPath();x.moveTo(0,H);x.lineTo(0,H*(.76+i*.08));
+      x.bezierCurveTo(W*.24,H*(.58+i*.12),W*.36,H*(.94+i*.01),W*.57,H*(.75+i*.12));
+      x.bezierCurveTo(W*.76,H*(.58+i*.12),W*.89,H*(.77+i*.09),W,H*(.69+i*.12));
+      x.lineTo(W,H);x.closePath();x.fill();
+    }
+    if(spec.kind==="fog"){
+      x.fillStyle="#b9c9d4";x.globalAlpha=.15;
+      for(let i=0;i<4;i++){const cx=((i*.37+t*.003)%1.3-.15)*W;x.beginPath();x.ellipse(cx,H*(.52+i*.11),W*.45,H*.10,0,0,Math.PI*2);x.fill();}
+      x.globalAlpha=1;
+    } else if(spec.kind!=="none"){
+      const count=Math.floor(q.particles*(spec.heavy?1:.7));
+      x.lineWidth=Math.max(1,W/640);
+      for(let i=0;i<count;i++){
+        const p=this.seeds[i],kind=spec.kind==="sleet"?(i%2?"rain":"snow"):spec.kind;
+        const speed=kind==="snow"?.06:kind==="wind"?.08:kind==="hail"?.42:.58;
+        const yy=wrap(p.y+t*speed*p.s,1)*H,xx=wrap(p.x+t*(kind==="wind"?.22:kind==="rain"?-.035:.012),1)*W;
+        x.beginPath();
+        if(kind==="rain"||kind==="wind"){
+          x.strokeStyle=kind==="rain"?"rgba(191,218,237,.44)":"rgba(220,233,238,.35)";
+          x.moveTo(xx,yy);x.lineTo(xx+(kind==="wind"?W*.045:-H*.014),yy+(kind==="wind"?H*.003:H*.05*p.s));x.stroke();
+        } else {
+          x.fillStyle=kind==="hail"?"#c5dbea":"#e6f0fa";x.globalAlpha=.64;
+          x.arc(xx,yy,Math.max(1,H*.004*p.s*(kind==="hail"?1.5:1)),0,Math.PI*2);x.fill();x.globalAlpha=1;
+        }
+      }
+    }
+    if(spec.storm){
+      // Low-contrast local bolt; no full-screen flash or rapid flashing.
+      const period=18,offset=t%period,alpha=quality==="static"?.19:(offset<1.6?.35*Math.sin(Math.PI*offset/1.6):0);
+      if(alpha>0){x.globalAlpha=alpha;x.strokeStyle="#f1efff";x.lineWidth=Math.max(1,W*.003);x.beginPath();x.moveTo(W*.82,H*.11);x.lineTo(W*.77,H*.28);x.lineTo(W*.81,H*.27);x.lineTo(W*.73,H*.47);x.stroke();x.globalAlpha=1;}
+    }
+  }
+}
+
 class AmbientDisplayClock extends HTMLElement {
   constructor() {
     super();
@@ -32,13 +314,14 @@ class AmbientDisplayClock extends HTMLElement {
       :host{display:block;width:100%;height:100%;min-height:0}
       .screen{position:relative;overflow:hidden;min-height:calc(100vh - var(--header-height, 0px));display:flex;align-items:center;justify-content:center;text-align:center;background:#000;color:#fff;font-family:system-ui,sans-serif}
       .sky{position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;background:linear-gradient(155deg,#233e5d,#7e9cad);opacity:.45;transition:opacity 2s ease}
+      .sky canvas{display:block;width:100%;height:100%;pointer-events:none}
       .foreground{position:relative;z-index:1}
       .clock{font-size:18vw;font-size:clamp(64px,18vw,220px);line-height:1;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.05em;text-shadow:0 2px 12px #000}
       .date,.weather{font-size:3vw;font-size:clamp(18px,3vw,34px);line-height:1.55;text-shadow:0 2px 8px #000}
       .environment,.astronomy,.attribution{font-size:clamp(12px,1.8vw,22px);line-height:1.55;max-width:90vw;margin:auto;text-shadow:0 2px 8px #000}
       .attribution{font-size:clamp(10px,1.1vw,14px)}
       @media(prefers-reduced-motion:reduce){.sky{transition:none}}
-    </style><main class="screen"><div class="sky" aria-hidden="true"></div><div class="foreground"><div class="clock"></div><div class="date"></div><div class="weather"></div><div class="environment"></div><div class="astronomy"></div><div class="attribution"></div></div></main>`;
+    </style><main class="screen"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="foreground"><div class="clock"></div><div class="date"></div><div class="weather"></div><div class="environment"></div><div class="astronomy"></div><div class="attribution"></div></div></main>`;
     this._clock=this.shadowRoot.querySelector(".clock");
     this._date=this.shadowRoot.querySelector(".date");
     this._weather=this.shadowRoot.querySelector(".weather");
@@ -46,9 +329,11 @@ class AmbientDisplayClock extends HTMLElement {
     this._environment=this.shadowRoot.querySelector(".environment");
     this._astronomy=this.shadowRoot.querySelector(".astronomy");
     this._attribution=this.shadowRoot.querySelector(".attribution");
+    this._renderer=new AtmosphericRenderer(this.shadowRoot.querySelector("canvas"),this.shadowRoot.querySelector(".screen"));
   }
   setConfig(config) {
     this._config=config;
+    this._renderer.setMode(config.animation_quality);
     this._tick();
     if(this._hass) this._update();
   }
@@ -58,8 +343,8 @@ class AmbientDisplayClock extends HTMLElement {
     const key=this._formatKey();
     if(key!==this._lastFormatKey) this._tick();
   }
-  connectedCallback() { this._tick(); }
-  disconnectedCallback() { clearTimeout(this._timer); }
+  connectedCallback() { this._renderer.connect(); this._tick(); }
+  disconnectedCallback() { clearTimeout(this._timer); this._renderer.disconnect(); }
   _formatKey() {
     const hass=this._hass||{}, config=this._config||{};
     return (hass.language||navigator.language)+"|"+(config.time_zone||(hass.config||{}).time_zone||"");
@@ -92,6 +377,7 @@ class AmbientDisplayClock extends HTMLElement {
     }
     if(this._weather.textContent!==weather) this._weather.textContent=weather;
     this._updateEnvironment(states);
+    this._renderer.setScene(sceneFromStates(states,this._config));
     const l=states[this._config.illuminance];
     const lux=l && l.state.trim()!=="" ? Number(l.state) : NaN;
     const intensity=Number.isFinite(lux) ? .03+.97*Math.min(1,Math.log1p(Math.max(0,lux))/Math.log1p(500)) : .45;

@@ -2,7 +2,7 @@
 
 A lightweight, Google Cast-powered ambient clock with optional weather and room-light-aware background darkness.
 
-**Status: v0.2.0 development alpha. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. No automatic recasting in this alpha.
+**Status: v0.3.0 development alpha. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. No automatic recasting in this alpha.
 
 ## Install for testing
 
@@ -20,10 +20,15 @@ Native HA weather, Sun, Moon, AQI and particulate sensors are supported. Select 
 
 Optional Open-Meteo / CAMS modelled European AQI and PM concentrations are available only when explicitly enabled and no native AQI is selected. One shared hourly fetch; no API key for eligible non-commercial use. Sends HA latitude/longitude rounded to 2 decimals to Open-Meteo. No device identifiers are sent. Data attribution: Open-Meteo (CC BY 4.0), CAMS ENSEMBLE / Copernicus. See https://open-meteo.com/en/docs/air-quality-api and https://open-meteo.com/en/terms. Disable this option if ineligible or location sharing is unwanted. Model time must be within 2 hours.
 
+## Atmospheric backgrounds
+The bundled Canvas renderer supports all native HA weather conditions. Solar elevation controls day/twilight/night palette; valid elevation and azimuth place Sun and Moon in a symbolic panoramic sky (N/E/S/W from left to right). Moon illumination is an approximation based on phase, not measured orientation. Missing position data never invents a celestial location. Unknown weather is neutral; exceptional weather does not imply a specific hazard. Room lux still adjusts only the background layer.
+
+Choose Automatic (up to 30 FPS, downgrades after sustained slow rendering or late frame delivery), Low (up to 15 FPS), or Static (no animation). The renderer respects device reduced-motion preference, stops when hidden/disconnected, and idle clear skies do not need continuous drawing. These are caps, not measured frame rates. No extra asset downloads or server rendering.
+
 ## Limitations
 - Only manual idle-device casting, not a permanent ambient replacement. Native Cast dispatch success does not prove that the receiver rendered.
 - Speakers and groups are excluded when identifiable. Other video-capable Cast devices may appear; select only intended displays.
-- Shared environmental mapping; weather animations and celestial visuals arrive in v0.3.0, per-device profiles later.
+- Shared environmental mapping and animation settings; per-device profiles arrive later.
 - Storage resource and dashboard registry adapters rely on HA implementation details; test compatibility before production use.
 - No physical backlight changes. Clock contrast is independent of background darkness.
 - No telemetry. No secrets or personal configuration in the repository.

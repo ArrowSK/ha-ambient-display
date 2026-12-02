@@ -18,7 +18,7 @@ jobs:
       - run: python -m compileall -q custom_components
       - run: python -m unittest discover -s tests -v
       - run: node --check custom_components/ambient_display/frontend/clock.js
-      - run: node --test tests/frontend/clock.test.cjs
+      - run: node --test tests/frontend/*.test.cjs
       - run: python -m json.tool hacs.json
   ha-api-smoke:
     runs-on: ubuntu-latest
@@ -32,3 +32,13 @@ jobs:
             -v "$GITHUB_WORKSPACE:/src:ro" -w /src \
             ghcr.io/home-assistant/home-assistant:2026.8.1 \
             -m unittest discover -s tests/ha -v
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render actual canvas in headless Chrome
+        run: |
+          google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage --allow-file-access-from-files --dump-dom "file://$GITHUB_WORKSPACE/tests/frontend/browser-smoke.html" > /tmp/ambient-browser.html
+          grep -q '<div id="result">BROWSER_SMOKE_PASS</div>' /tmp/ambient-browser.html || (cat /tmp/ambient-browser.html; exit 1)

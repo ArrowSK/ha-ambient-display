@@ -4,7 +4,7 @@ from homeassistant import config_entries
 from homeassistant.helpers import selector
 
 from .const import (
-    CONF_AQI, CONF_AQI_SCALE, CONF_DISPLAYS, CONF_ILLUMINANCE,
+    CONF_ANIMATION_QUALITY, CONF_AQI, CONF_AQI_SCALE, CONF_DISPLAYS, CONF_ILLUMINANCE,
     CONF_MODELLED_AQI, CONF_MOON, CONF_MOON_AZIMUTH, CONF_MOON_ELEVATION,
     CONF_PM10, CONF_PM25, CONF_SUN, CONF_WEATHER, DOMAIN,
 )
@@ -49,6 +49,13 @@ def form(hass, current=None):
         ])
     )
     schema[vol.Required(CONF_MODELLED_AQI, default=current.get(CONF_MODELLED_AQI, False))] = selector.BooleanSelector()
+    schema[vol.Required(CONF_ANIMATION_QUALITY, default=current.get(CONF_ANIMATION_QUALITY, "auto"))] = selector.SelectSelector(
+        selector.SelectSelectorConfig(options=[
+            {"value": "auto", "label": "Automatic (adaptive, up to 30 FPS)"},
+            {"value": "low", "label": "Low (up to 15 FPS)"},
+            {"value": "static", "label": "Static (no animation)"},
+        ])
+    )
     return vol.Schema(schema)
 
 def valid(hass, data):
