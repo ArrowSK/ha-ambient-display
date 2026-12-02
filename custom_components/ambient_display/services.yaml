@@ -1,0 +1,46 @@
+show_message:
+  name: Show display message
+  description: Show a temporary message on a configured display without waking or recasting it.
+  fields:
+    display:
+      name: Display
+      required: true
+      selector:
+        entity:
+          domain: media_player
+          integration: cast
+    message:
+      name: Message
+      description: Plain text, maximum 160 characters. Do not include private information.
+      required: true
+      selector:
+        text:
+    level:
+      name: Visual importance
+      default: info
+      selector:
+        select:
+          options:
+            - info
+            - warning
+            - urgent
+    duration:
+      name: Duration
+      default: 30
+      selector:
+        number:
+          min: 5
+          max: 300
+          step: 1
+          unit_of_measurement: s
+clear_message:
+  name: Clear display message
+  description: Clear the current temporary message on a configured display.
+  fields:
+    display:
+      name: Display
+      required: true
+      selector:
+        entity:
+          domain: media_player
+          integration: cast

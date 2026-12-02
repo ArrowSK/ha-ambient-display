@@ -28,7 +28,7 @@
       },
       "profile": {
         "title": "Personalize {display}",
-        "description": "Configure this display independently. The selected controls can operate real devices from the screen and browser preview. Only enable them on trusted displays. Select up to four entities; use a Home Assistant light group to control an entire room. Unselected weather inherits the shared source; room illumination can inherit, override, or be disabled.",
+        "description": "Configure this display independently. The selected controls can operate real devices from the screen and browser preview. Only enable them on trusted displays. Select up to four entities; use a Home Assistant light group to control an entire room. Unselected weather inherits the shared source; room illumination can inherit, override, or be disabled. Optional messages may be visible to household members and HA users; do not include sensitive information.",
         "data": {
           "clock_format": "Clock format",
           "clock_style": "Clock style",
@@ -46,13 +46,16 @@
           "full_lux": "Illuminance for maximum background opacity (lx)",
           "weather": "Room-specific weather source (optional)",
           "illuminance": "Room illumination sensor (optional)",
-          "controls": "Control entities (up to four; light group supported)"
+          "controls": "Control entities (up to four; light group supported)",
+          "widgets": "Additional read-only sensors (up to six)",
+          "warning_entities": "Active warning binary sensors (up to three)",
+          "enable_messages": "Allow temporary automation messages on this display"
         }
       }
     },
     "error": {
       "invalid_displays": "Select at least one currently registered Cast display.",
-      "invalid_profile": "Select up to four distinct supported controls and a valid opacity range (minimum must not exceed maximum)."
+      "invalid_profile": "Select up to four distinct supported controls and a valid opacity range (minimum must not exceed maximum). Select at most six widgets and three binary warning sensors."
     },
     "abort": {
       "already_configured": "Ambient Display is already configured.",
@@ -88,7 +91,7 @@
       },
       "profile": {
         "title": "Personalize {display}",
-        "description": "Configure this display independently. The selected controls can operate real devices from the screen and browser preview. Only enable them on trusted displays. Select up to four entities; use a Home Assistant light group to control an entire room. Unselected weather inherits the shared source; room illumination can inherit, override, or be disabled.",
+        "description": "Configure this display independently. The selected controls can operate real devices from the screen and browser preview. Only enable them on trusted displays. Select up to four entities; use a Home Assistant light group to control an entire room. Unselected weather inherits the shared source; room illumination can inherit, override, or be disabled. Optional messages may be visible to household members and HA users; do not include sensitive information.",
         "data": {
           "clock_format": "Clock format",
           "clock_style": "Clock style",
@@ -106,13 +109,16 @@
           "full_lux": "Illuminance for maximum background opacity (lx)",
           "weather": "Room-specific weather source (optional)",
           "illuminance": "Room illumination sensor (optional)",
-          "controls": "Control entities (up to four; light group supported)"
+          "controls": "Control entities (up to four; light group supported)",
+          "widgets": "Additional read-only sensors (up to six)",
+          "warning_entities": "Active warning binary sensors (up to three)",
+          "enable_messages": "Allow temporary automation messages on this display"
         }
       }
     },
     "error": {
       "invalid_displays": "Select at least one currently registered Cast display.",
-      "invalid_profile": "Select up to four distinct supported controls and a valid opacity range (minimum must not exceed maximum)."
+      "invalid_profile": "Select up to four distinct supported controls and a valid opacity range (minimum must not exceed maximum). Select at most six widgets and three binary warning sensors."
     },
     "abort": {
       "no_displays": "No eligible Google Cast devices found."

@@ -73,6 +73,17 @@
     card.hass=controlState;controls[0].click();await Promise.resolve();
     check(requests[1][1]==="turn_off"&&root.querySelector(".control-status").textContent.includes("failed"),"permission error reported");
     check(controls[0].getAttribute("aria-pressed")==="true","failed request retains actual state");
+    card.setConfig({...card._config,widgets:["sensor.room"],warning_entities:["binary_sensor.storm"],message_entity:"sensor.message"});
+    controlState.states["sensor.room"]={state:"22",attributes:{friendly_name:"Room temperature",unit_of_measurement:"°C"}};
+    controlState.states["binary_sensor.storm"]={state:"on",attributes:{friendly_name:"Storm warning"}};
+    controlState.states["sensor.message"]={state:"active",attributes:{message:"<b>Delivery arrived</b>",level:"info",expires_at:new Date(Date.now()+30000).toISOString()}};
+    card.hass=controlState;
+    check(root.querySelector(".widgets").textContent==="Room temperature: 22 °C","sensor widget");
+    check(root.querySelector(".warning-line").textContent==="Storm warning","active warning");
+    check(root.querySelector(".message-line").textContent==="<b>Delivery arrived</b>"&&!root.querySelector(".message-line b"),"message rendered as literal text");
+    controlState.states["sensor.message"].attributes.expires_at="2000-01-01T00:00:00Z";
+    controlState.states["binary_sensor.storm"].state="off";card.hass=controlState;
+    check(root.querySelector(".message-line").textContent===""&&root.querySelector(".warning-line").textContent==="","expired message and cleared warning");
     card.remove();
     check(card._pending.size===0,"pending controls cleaned up");
     check(card._renderer.timer===null&&!card._renderer.active,"disconnection cleanup");

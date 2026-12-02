@@ -89,7 +89,7 @@ def profile_form(hass, current):
     for key, values in choices.items():
         schema[vol.Required(key,default=current[key])] = selector.SelectSelector(
             selector.SelectSelectorConfig(options=[{"value":v,"label":label} for v,label in values]))
-    for key in ("show_date","show_weather","show_environment","show_astronomy","inherit_lux","enable_controls"):
+    for key in ("show_date","show_weather","show_environment","show_astronomy","inherit_lux","enable_controls","enable_messages"):
         schema[vol.Required(key,default=current[key])] = selector.BooleanSelector()
     for key,low,high in (("min_darkness",0,100),("max_darkness",0,100),("full_lux",1,10000)):
         schema[vol.Required(key,default=current[key])] = selector.NumberSelector(
@@ -102,6 +102,9 @@ def profile_form(hass, current):
         schema[marker]=selector.EntitySelector(config)
     schema[vol.Optional("controls",default=current.get("controls",[]))]=selector.EntitySelector(
         selector.EntitySelectorConfig(domain=list(CONTROL_DOMAINS),multiple=True))
+    for key, domains in (("widgets", ["sensor","binary_sensor"]), ("warning_entities", ["binary_sensor"])):
+        schema[vol.Optional(key,default=current.get(key,[]))]=selector.EntitySelector(
+            selector.EntitySelectorConfig(domain=domains,multiple=True))
     return vol.Schema(schema)
 
 

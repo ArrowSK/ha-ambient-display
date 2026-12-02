@@ -4,8 +4,8 @@
 <h1 align="center">Ambient Display</h1>
 <p align="center"><strong>Weather-aware ambient screens for Home Assistant</strong></p>
 <p align="center">
-  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/9"><img alt="Development alpha" src="https://img.shields.io/badge/development-v0.5.0%20alpha-orange"></a>
-  <a href="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Adevelop%2Fv0.5.0"><img alt="Development branch CI" src="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml/badge.svg?branch=develop%2Fv0.5.0"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/9"><img alt="Development alpha" src="https://img.shields.io/badge/development-v0.6.0%20alpha-orange"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Adevelop%2Fv0.6.0"><img alt="Development branch CI" src="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml/badge.svg?branch=develop%2Fv0.6.0"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3b82a0"></a>
   <a href="https://hacs.xyz/"><img alt="HACS custom repository planned" src="https://img.shields.io/badge/HACS-custom%20repo%20planned-41BDF5"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/issues/10"><img alt="Hardware validation pending" src="https://img.shields.io/badge/hardware-validation%20pending-lightgrey"></a>
@@ -23,7 +23,7 @@
 
 A lightweight, Google Cast-powered ambient clock with optional weather and room-light-aware background darkness.
 
-**Status: v0.5.0 development alpha. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
+**Status: v0.6.0 development alpha. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
 
 ## Installation
 
@@ -52,6 +52,11 @@ Choose Automatic (up to 30 FPS, downgrades after sustained slow rendering or lat
 The setup wizard opens a separate profile page for every chosen display. Select a room-specific illuminance sensor, optionally override weather, choose clock style and 12/24-hour format, alignment, animation quality, widget visibility and darkness curve. Each profile is a dedicated dashboard tab and Cast view; the original shared Clock tab stays control-free. Profile previews are live controls, not simulated.
 
 To add a room light icon: create or reuse a native Home Assistant light group containing the room lights. In the display profile, choose the group in Control entities, enable touch controls, and choose the top-left or top-right corner. Up to four light/fan/switch/input_boolean entities may be selected. Icon colour reflects actual HA state; unavailable entities are disabled; service failures or lack of confirmation are shown. No arbitrary service names or scripts. Touch controls are off by default. Anyone with access to a trusted screen can operate them; native HA Cast uses HA's own potentially privileged system user. Do not select security or safety-critical switches. Physical touch support remains unverified.
+
+### Widgets, warnings and automation messages
+Add up to six read-only sensor or binary sensor widgets per profile. Units and labels come from the selected entities; unknown/unavailable and old reported values are omitted. Select up to three binary sensors for weather or other warnings; only an explicit on state creates a visible warning. The integration does not infer official warnings from weather conditions or AQI. Configure your regional warning provider in HA separately if desired.
+
+Enable temporary messages per profile. The native actions ambient_display.show_message and ambient_display.clear_message accept a selected Cast media player entity ID. Messages are plain text (160 characters), with info/warning/urgent visual styling and 5–300 second expiry. Only the matching opted-in profile sees the message banner. They do not wake a device, play sound or interrupt media. Preview can show the same message; not a private delivery channel. HA users and other integrations may see entity state or service events; do not send confidential messages. Use native button.press and switch.turn_on/off for existing Start and Auto controls.
 
 ### Automatic display management (experimental)
 Enable automatic casting explicitly in Configure. Each selected display has an Auto switch (pause/resume), and a manual Start button. The switch restores its last state when HA restarts. A local-time window (equal start/end means all day), optional on-state presence sensor and optional inhibitor entities control eligibility. Only known idle/backdrop states are eligible by default; off without a known backdrop requires a separate opt-in (may wake televisions). Wait 20 seconds of reported idle, then make one native Cast request; failed/unconfirmed requests back off for 1, 2, 4, 8 and 15 minutes, then wait for a fresh eligibility cycle. Native HA Cast app is always treated as occupied; it does not identify which dashboard is active. Pausing, schedule exit or inhibitor changes cancel future starts, but do not stop an existing app. Configure a speaker group/timer inhibitor if HA exposes it. Google Assistant, timers and media can be invisible to Cast state; no guarantee of zero interruptions. Manual Start ignores schedule/presence but respects inhibitors and the original idle guard. No periodic scanning or aggressive keepalive.

@@ -11,6 +11,7 @@ from .const import DOMAIN
 from .environment import use_modelled
 from .air_quality import unique_id
 from .session import SessionManager
+from .messages import enabled_profiles, message_uid, register_actions, unregister_actions
 
 from .dashboard import register_dashboard, register_static, unregister_dashboard
 
@@ -29,15 +30,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             config_entry=entry, suggested_object_id="ambient_display_modelled_aqi",
         )
         settings["modelled_entity"] = registered.entity_id
+    settings["message_entities"] = {}
+    for uid, profile in enabled_profiles(settings).items():
+        registered = er.async_get(hass).async_get_or_create(
+            "sensor", DOMAIN, message_uid(entry,uid), config_entry=entry,
+            suggested_object_id="ambient_display_message_" + message_uid(entry,uid).split("_")[-2],
+        )
+        settings["message_entities"][uid] = registered.entity_id
     try:
         dashboard = await register_dashboard(hass, settings)
-        entry.runtime_data = {"dashboard": dashboard, "sessions": SessionManager(hass, entry, settings)}
+        entry.runtime_data = {"dashboard": dashboard, "sessions": SessionManager(hass, entry, settings), "messages": {}, "message_actions": False}
     except Exception as err:
         raise ConfigEntryError(f"Unable to register Ambient Display preview: {err}") from err
     try:
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
         entry.runtime_data["sessions"].start()
+        if settings["message_entities"]:
+            register_actions(hass,entry.runtime_data["messages"])
+            entry.runtime_data["message_actions"] = True
     except Exception:
+        if entry.runtime_data["message_actions"]:
+            unregister_actions(hass)
+        await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
         await entry.runtime_data["sessions"].close()
         await unregister_dashboard(hass, *entry.runtime_data["dashboard"])
         raise
@@ -50,6 +64,8 @@ async def _reload(hass, entry):
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
+    if entry.runtime_data["message_actions"]:
+        unregister_actions(hass)
     await entry.runtime_data["sessions"].close()
     await unregister_dashboard(hass, *entry.runtime_data["dashboard"])
     return True

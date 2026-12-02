@@ -325,6 +325,35 @@ function backgroundOpacity(lux, config) {
   return min+(max-min)*Math.min(1,Math.log1p(Math.max(0,lux))/Math.log1p(full));
 }
 
+function readWidgetEntities(values, pattern, limit) {
+  return Array.isArray(values)?Array.from(new Set(values.filter(v=>typeof v==="string"&&pattern.test(v)))).slice(0,limit):[];
+}
+function widgetLines(states,config) {
+  const values=readWidgetEntities(config.widgets,/^(sensor|binary_sensor)\.[a-z0-9_]+$/,6);
+  return values.map(entity=>{
+    const s=states[entity];
+    if(!usable(s,24))return "";
+    const a=s.attributes||{},name=String(a.friendly_name||entity).slice(0,40);
+    const value=String(s.state).slice(0,40),unit=String(a.unit_of_measurement||"").slice(0,16);
+    return name+": "+value+(unit?" "+unit:"");
+  }).filter(Boolean);
+}
+function warningLines(states,config) {
+  return readWidgetEntities(config.warning_entities,/^binary_sensor\.[a-z0-9_]+$/,3).map(entity=>{
+    const s=states[entity];
+    // Persistent active binary warnings remain visible until explicitly cleared by the source.
+    return s&&s.state==="on"?String((s.attributes||{}).friendly_name||entity).slice(0,80):"";
+  }).filter(Boolean);
+}
+function activeMessage(states,config,now=Date.now()) {
+  const entity=config.message_entity;
+  if(typeof entity!=="string"||!/^sensor\.[a-z0-9_]+$/.test(entity))return null;
+  const s=states[entity],a=s&&s.attributes;
+  if(!s||s.state!=="active"||!a||typeof a.message!=="string"||!a.message.trim())return null;
+  const end=Date.parse(a.expires_at);
+  if(!Number.isFinite(end)||end<=now||end-now>300000)return null;
+  return {text:a.message.slice(0,160),level:["info","warning","urgent"].includes(a.level)?a.level:"info",end};
+}
 class AmbientDisplayClock extends HTMLElement {
   constructor() {
     super();
@@ -354,10 +383,15 @@ class AmbientDisplayClock extends HTMLElement {
       .control:focus-visible{outline:2px solid #fff;outline-offset:3px}
       .control-status{position:absolute;z-index:3;top:68px;left:12px;max-width:80%;background:#172335;color:#fff;border-radius:6px;padding:4px 8px;font-size:13px}
       .control-status:empty{display:none}
+      .widgets{font-size:clamp(12px,1.6vw,19px);line-height:1.45;overflow-wrap:anywhere;max-width:90vw;margin:4px auto 0}
+      .warning-line,.message-line{font-size:clamp(12px,1.7vw,20px);line-height:1.35;overflow-wrap:anywhere;max-width:85vw;margin:4px auto 0;padding:4px 10px;border-radius:6px;background:#1a293b;color:#fff}
+      .warning-line,.message-line[data-level="warning"]{background:#654515;color:#fff0c2}
+      .message-line[data-level="urgent"]{background:#672f35;color:#fff}
+      .widgets:empty,.warning-line:empty,.message-line:empty{display:none}
       [hidden]{display:none!important}
       @media(max-height:500px){.clock{font-size:clamp(56px,16vw,180px)}.foreground{margin-top:42px}.controls{top:8px;left:8px}.control{width:44px;height:44px;padding:8px}}
       @media(prefers-reduced-motion:reduce){.sky{transition:none}}
-    </style><main class="screen"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="foreground"><div class="clock"></div><div class="date"></div><div class="weather"></div><div class="environment"></div><div class="astronomy"></div><div class="attribution"></div></div><div class="controls" role="group" aria-label="Room controls"></div><div class="control-status" role="status" aria-live="polite"></div></main>`;
+    </style><main class="screen"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="foreground"><div class="clock"></div><div class="date"></div><div class="weather"></div><div class="environment"></div><div class="astronomy"></div><div class="attribution"></div><div class="widgets"></div><div class="warning-line" role="status"></div><div class="message-line" role="status" aria-live="polite"></div></div><div class="controls" role="group" aria-label="Room controls"></div><div class="control-status" role="status" aria-live="polite"></div></main>`;
     this._clock=this.shadowRoot.querySelector(".clock");
     this._date=this.shadowRoot.querySelector(".date");
     this._weather=this.shadowRoot.querySelector(".weather");
@@ -365,6 +399,10 @@ class AmbientDisplayClock extends HTMLElement {
     this._environment=this.shadowRoot.querySelector(".environment");
     this._astronomy=this.shadowRoot.querySelector(".astronomy");
     this._attribution=this.shadowRoot.querySelector(".attribution");
+    this._widgets=this.shadowRoot.querySelector(".widgets");
+    this._warnings=this.shadowRoot.querySelector(".warning-line");
+    this._message=this.shadowRoot.querySelector(".message-line");
+    this._messageTimer=null;
     this._screen=this.shadowRoot.querySelector(".screen");
     this._controls=this.shadowRoot.querySelector(".controls");
     this._controlStatus=this.shadowRoot.querySelector(".control-status");
@@ -387,7 +425,7 @@ class AmbientDisplayClock extends HTMLElement {
     if(key!==this._lastFormatKey) this._tick();
   }
   connectedCallback() { this._renderer.connect(); this._tick(); }
-  disconnectedCallback() { clearTimeout(this._timer); this._renderer.disconnect(); this._clearPending(); }
+  disconnectedCallback() { clearTimeout(this._timer); this._renderer.disconnect(); this._clearPending(); clearTimeout(this._messageTimer); this._messageTimer=null; }
   _formatKey() {
     const hass=this._hass||{}, config=this._config||{};
     return (hass.language||navigator.language)+"|"+(config.time_zone||(hass.config||{}).time_zone||"")+"|"+(config.clock_format==="12h"?"12h":"24h");
@@ -427,6 +465,23 @@ class AmbientDisplayClock extends HTMLElement {
     const opacity=String(Math.round(intensity*1000)/1000);
     if(this._sky.style.opacity!==opacity) this._sky.style.opacity=opacity;
     this._updateControls();
+    this._updateExtras(states);
+  }
+  _updateExtras(states) {
+    setText(this._widgets,widgetLines(states,this._config).join(" · "));
+    setText(this._warnings,warningLines(states,this._config).join(" · "));
+    const message=activeMessage(states,this._config);
+    setText(this._message,message?message.text:"");
+    if(this._message.dataset)this._message.dataset.level=message?message.level:"info";
+    // Only one local expiry timer, never a polling loop.
+    if(this._messageEnd!==(message&&message.end)||(!this._messageTimer&&message&&this.isConnected)){
+      clearTimeout(this._messageTimer);this._messageTimer=null;
+      this._messageEnd=message&&message.end;
+      if(message&&this.isConnected)this._messageTimer=setTimeout(()=>{
+        this._messageTimer=null;this._messageEnd=null;
+        if(this._hass&&this._config)this._updateExtras(this._hass.states);
+      },Math.max(1,message.end-Date.now()+10));
+    }
   }
   _updateEnvironment(states) {
     const c=this._config;
