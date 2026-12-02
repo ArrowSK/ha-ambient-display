@@ -52,6 +52,19 @@ jobs:
           google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage --allow-file-access-from-files --virtual-time-budget=15000 --dump-dom "file://$GITHUB_WORKSPACE/tests/frontend/responsive-smoke.html" > /tmp/ambient-responsive.html
           grep -F '<pre id="result">RESPONSIVE_PASS ' /tmp/ambient-responsive.html || (cat /tmp/ambient-responsive.html; exit 1)
 
+      - name: Capture actual rendered design screenshots
+        run: |
+          mkdir -p visual-evidence
+          for size in 1472,1048 1024,600 800,480; do
+            for scene in day night; do
+              google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage --allow-file-access-from-files --force-device-scale-factor=1 --window-size="$size" --virtual-time-budget=1000 --screenshot="visual-evidence/${size}-${scene}.png" "file://$GITHUB_WORKSPACE/tests/frontend/visual-preview.html#$scene"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ambient-display-0.9.3-rendered-screenshots
+          path: visual-evidence/
+
   live-ha:
     strategy:
       fail-fast: false
@@ -77,13 +90,13 @@ jobs:
       - name: Build candidate integration archive
         run: |
           cd custom_components
-          zip -qr ../ambient_display-0.9.2.zip ambient_display -x '*/__pycache__/*' '*.pyc'
+          zip -qr ../ambient_display-0.9.3.zip ambient_display -x '*/__pycache__/*' '*.pyc'
           cd ..
-          unzip -t ambient_display-0.9.2.zip
-          sha256sum ambient_display-0.9.2.zip > ambient_display-0.9.2.zip.sha256
+          unzip -t ambient_display-0.9.3.zip
+          sha256sum ambient_display-0.9.3.zip > ambient_display-0.9.3.zip.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: ambient-display-0.9.2-release-candidate
+          name: ambient-display-0.9.3-release-candidate
           path: |
-            ambient_display-0.9.2.zip
-            ambient_display-0.9.2.zip.sha256
+            ambient_display-0.9.3.zip
+            ambient_display-0.9.3.zip.sha256

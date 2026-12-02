@@ -8,7 +8,7 @@ class MetadataTests(unittest.TestCase):
     def test_manifest(self):
         manifest = json.loads((ROOT / "custom_components/ambient_display/manifest.json").read_text())
         self.assertEqual(manifest["domain"], "ambient_display")
-        self.assertEqual(manifest["version"], "0.9.2")
+        self.assertEqual(manifest["version"], "0.9.3")
         self.assertEqual(manifest["requirements"], [])
         self.assertTrue(manifest["config_flow"])
         self.assertEqual(set(manifest["dependencies"]), {"cast", "frontend", "http", "lovelace"})

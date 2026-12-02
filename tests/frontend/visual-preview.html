@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}ambient-display-clock{display:block;width:100%;height:100%}</style><script src="../../custom_components/ambient_display/frontend/clock.js"></script></head><body><script>
+const night=location.hash!=="#day",card=document.createElement("ambient-display-clock");
+document.body.appendChild(card);
+card.setConfig({time_zone:"UTC",language:"en",animation_quality:"static",weather:"weather.demo",sun:"sun.demo",moon:"sensor.moon",illuminance:"sensor.lux",aqi:"sensor.aqi",aqi_scale:"openweather",controls:["light.one","light.two"]});
+card.hass={language:"en-GB",config:{time_zone:"UTC",unit_system:{temperature:"°C"}},states:{"weather.demo":{state:night?"cloudy":"partlycloudy",attributes:{temperature:night?-4.5:12,humidity:85,wind_speed:9.3,wind_speed_unit:"km/h"}},"sun.demo":{state:night?"below_horizon":"above_horizon",attributes:{elevation:night?-40:25,azimuth:180}},"sensor.moon":{state:"last_quarter"},"sensor.lux":{state:night?"15":"500"},"sensor.aqi":{state:"3"},"light.one":{state:"on"},"light.two":{state:"off"}},callService:async()=>{}};
+card.shadowRoot.querySelector(".clock").textContent=night?"23:54":"09:41";
+card.shadowRoot.querySelector(".date").textContent="Thursday, 3 December";
+</script></body></html>

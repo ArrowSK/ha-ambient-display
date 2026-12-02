@@ -412,6 +412,11 @@ function solarState(s){
  return s.state==="above_horizon"?"day":s.state==="below_horizon"?"night":null;
 }
 const SUN_SYMBOLS={day:'<path d="M3 19h26M16 3v3M5 8l3 3m16 0 3-3"/><circle cx="16" cy="12" r="5"/>',twilight:'<path d="M3 19h26M9 19a7 7 0 0 1 14 0M16 5v4M5 11l3 3m16 0 3-3M8 24h16"/>',night:'<path d="M3 13h26M9 13a7 7 0 0 0 14 0" stroke-dasharray="2 2"/><path d="M3 13h26M8 24h16"/>'};
+// The scene is composited over black. Cap every channel behind text at 63/255.
+// At low lux no additional dimming is needed; at higher lux the protection grows.
+function contrastProtection(intensity){
+  return Math.max(0,1-(63/255)/Math.max(.0001,clamp(intensity,0,1)));
+}
 function displayDensity(w,h,choice){
  if(w<420||h>w*1.12)return "portrait";
  if(w<700||h<420||choice==="compact")return "compact";
@@ -469,9 +474,10 @@ class AmbientDisplayClock extends HTMLElement {
       :host{background:#000}
       .screen{height:var(--ambient-height,100vh);padding:62px 5% 10px;--clock-size:120px;--reading-size:24px;--label-size:16px}
       .screen[data-has-controls="true"]{padding-top:62px}
-      .scrim{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:radial-gradient(ellipse at 50% 43%,rgba(0,0,0,.82) 0%,rgba(0,0,0,.82) 35%,rgba(0,0,0,.87) 100%)}
-      .foreground{background:none;border-radius:0;padding:0;margin:0;width:100%;height:100%;max-width:1120px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-      .primary{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+      .scrim{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:linear-gradient(to bottom,transparent 0px,rgba(0,0,0,var(--ambient-scrim,.76)) 58px,rgba(0,0,0,var(--ambient-scrim,.76)) 100%)}
+      .sky{transition:none}
+      .foreground{background:none;border-radius:0;padding:0;margin:0;width:100%;height:100%;max-width:1260px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+      .primary{display:flex;flex-direction:column;align-items:center;gap:var(--primary-gap,10px);min-width:0}
       .clock{font-size:var(--clock-size);line-height:1;font-weight:400;letter-spacing:-.055em;max-width:100%}
       .screen[data-clock="compact"] .clock{font-size:calc(var(--clock-size)*.8)}
       .date{order:-1;font-size:var(--label-size);line-height:1.25}
@@ -479,11 +485,11 @@ class AmbientDisplayClock extends HTMLElement {
       .weather-row{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-width:0}
       .weather-symbol{width:32px;height:32px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
       .screen[data-short="true"] .weather-symbol{width:24px;height:24px}
-      .glance{display:flex;align-items:flex-start;justify-content:center;gap:24px;max-width:100%;margin-top:4px}
-      .metric{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;max-width:190px;flex:0 1 190px}
+      .glance{display:flex;align-items:flex-start;justify-content:center;gap:clamp(12px,3vw,42px);width:min(84%,840px);max-width:100%;margin-top:var(--metric-gap,12px);padding-top:8px;border-top:1px solid rgba(220,235,250,.22);box-sizing:border-box}
+      .metric{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;flex:1 1 0}
       .metric-value{font-size:var(--reading-size);font-weight:500;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
-      .metric-label{font-size:var(--label-size);line-height:1.2;overflow-wrap:anywhere}
-      .celestial{display:flex;justify-content:center;align-items:center;gap:18px;max-width:100%;margin-top:3px;flex-wrap:wrap}
+      .metric-label{font-size:var(--label-size);line-height:1.2;overflow-wrap:normal;word-break:normal}.metric-source{font-size:var(--label-size);line-height:1.2}.metric-source:empty{display:none}.aqi-label[data-category="Good"]{color:#d5f8e7}.aqi-label[data-category="Fair"]{color:#dceeff}.aqi-label[data-category="Moderate"]{color:#ffe0a0}.aqi-label[data-category="Poor"],.aqi-label[data-category="Unhealthy"],.aqi-label[data-category="Very poor"]{color:#fff1d5}
+      .celestial{display:flex;justify-content:center;align-items:center;gap:clamp(16px,4vw,48px);max-width:100%;margin-top:var(--metric-gap,12px);flex-wrap:wrap}
       .moon-phase,.sun-phase{display:flex;align-items:center;gap:7px;min-width:0;font-size:var(--label-size);line-height:1.2}
       .moon-phase svg,.sun-phase svg{width:32px;height:32px;flex:none}
       .sun-phase svg{stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round}
@@ -497,17 +503,17 @@ class AmbientDisplayClock extends HTMLElement {
       .controls[data-corner="right"]{right:14px;left:auto}
       .control{width:48px;height:48px}
       .alerts{max-height:56px;overflow:auto;margin-top:4px;flex:none}
-      .screen[data-size="compact"] .glance,.screen[data-size="portrait"] .glance{gap:16px}
+      .screen[data-size="compact"] .glance,.screen[data-size="portrait"] .glance{gap:16px;width:100%;max-width:520px}
       .screen[data-size="compact"] .metric:nth-child(n+3),.screen[data-size="portrait"] .metric:nth-child(n+3){display:none}
       .screen[data-layout="left"] .primary{align-items:flex-start}
       .screen[data-layout="right"] .primary{align-items:flex-end}
-      .screen[data-short="true"] .primary{gap:3px}
+      .screen[data-short="true"] .primary{gap:3px}.screen[data-short="true"] .glance{margin-top:3px;padding-top:4px}.screen[data-short="true"] .metric{gap:2px}
       .screen[data-short="true"] .celestial{gap:10px;margin-top:0}
       .screen[data-short="true"] .moon-phase svg,.screen[data-short="true"] .sun-phase svg{width:24px;height:24px}
       .screen[data-short="true"] .alerts{max-height:36px}
       .environment,.astronomy,.widgets{font-size:var(--label-size);text-align:left;line-height:1.5;margin:6px 0}
       .screen[data-size="portrait"] .celestial{gap:9px}
-    </style><main class="screen"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="scrim" aria-hidden="true"></div><div class="foreground"><div class="primary"><div class="clock"></div><div class="date"></div><div class="weather-row"><svg class="weather-symbol" viewBox="0 0 32 32" aria-hidden="true"></svg><div class="weather"></div></div><div class="glance"><div class="metric" hidden><span class="metric-value aqi-value"></span><span class="metric-label aqi-label"></span></div><div class="metric" hidden><span class="metric-value humidity-value"></span><span class="metric-label humidity-label"></span></div><div class="metric" hidden><span class="metric-value wind-value"></span><span class="metric-label wind-label"></span></div></div><div class="celestial"><div class="sun-phase" hidden><svg class="sun-symbol" viewBox="0 0 32 32" aria-hidden="true"></svg><span class="sun-label"></span></div><div class="moon-phase" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#263449"/><path class="moon-light" fill="#f3edda"/><circle cx="12" cy="12" r="10" fill="none" stroke="#9eacbd" stroke-width=".8"/></svg><span class="moon-label"></span></div></div></div><div class="details" tabindex="0" role="region" aria-label="Environmental information"><div class="environment"></div><div class="astronomy"></div><div class="attribution"></div><div class="widgets"></div></div><div class="alerts" hidden><div class="warning-line" role="status"></div><div class="message-line" role="status" aria-live="polite"></div></div></div><div class="controls" role="group" aria-label="Room controls"></div><button class="details-toggle" type="button" aria-label="Details" aria-expanded="false">≡</button><div class="control-status" role="status" aria-live="polite"></div></main>`;
+    </style><main class="screen"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="scrim" aria-hidden="true"></div><div class="foreground"><div class="primary"><div class="clock"></div><div class="date"></div><div class="weather-row"><svg class="weather-symbol" viewBox="0 0 32 32" aria-hidden="true"></svg><div class="weather"></div></div><div class="glance"><div class="metric" hidden><span class="metric-value aqi-value"></span><span class="metric-label aqi-label"></span><span class="metric-source aqi-source"></span></div><div class="metric" hidden><span class="metric-value humidity-value"></span><span class="metric-label humidity-label"></span></div><div class="metric" hidden><span class="metric-value wind-value"></span><span class="metric-label wind-label"></span></div></div><div class="celestial"><div class="sun-phase" hidden><svg class="sun-symbol" viewBox="0 0 32 32" aria-hidden="true"></svg><span class="sun-label"></span></div><div class="moon-phase" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#263449"/><path class="moon-light" fill="#f3edda"/><text class="moon-unknown" x="12" y="16" text-anchor="middle" fill="#f3edda" font-size="12" hidden>?</text><circle cx="12" cy="12" r="10" fill="none" stroke="#9eacbd" stroke-width=".8"/></svg><span class="moon-label"></span></div></div></div><div class="details" tabindex="0" role="region" aria-label="Environmental information"><div class="environment"></div><div class="astronomy"></div><div class="attribution"></div><div class="widgets"></div></div><div class="alerts" hidden><div class="warning-line" role="status"></div><div class="message-line" role="status" aria-live="polite"></div></div></div><div class="controls" role="group" aria-label="Room controls"></div><button class="details-toggle" type="button" aria-label="Details" aria-expanded="false">≡</button><div class="control-status" role="status" aria-live="polite"></div></main>`;
     this._clock=this.shadowRoot.querySelector(".clock");
     this._date=this.shadowRoot.querySelector(".date");
     this._weather=this.shadowRoot.querySelector(".weather");
@@ -517,6 +523,7 @@ class AmbientDisplayClock extends HTMLElement {
     this._moonPhase=this.shadowRoot.querySelector(".moon-phase");
     this._moonLight=this.shadowRoot.querySelector(".moon-light");
     this._moonLabel=this.shadowRoot.querySelector(".moon-label");
+    this._moonUnknown=this.shadowRoot.querySelector(".moon-unknown");
     this._lastMoonPhase=null;
     this._attribution=this.shadowRoot.querySelector(".attribution");
     this._widgets=this.shadowRoot.querySelector(".widgets");
@@ -567,11 +574,13 @@ class AmbientDisplayClock extends HTMLElement {
     const height=Math.max(1,viewport-Math.max(0,rect.top));
     if(!width||!height)return;
     const c=this._config||{},size=displayDensity(width,height,c.display_size),short=height<420;
-    const clock=Math.max(42,Math.min(width*(c.clock_format==="12h"?.15:.235),height*(short?.20:.30),size==="expanded"?270:220));
+    const clock=Math.max(42,Math.min(width*(c.clock_format==="12h"?.15:.255),height*(short?.19:.31),size==="expanded"?340:220));
     const style=this._screen.style;
     style.setProperty("--ambient-height",height+"px");style.setProperty("--clock-size",clock+"px");
     style.setProperty("--reading-size",Math.max(18,Math.min(38,width*.035,height*.065))+"px");
     style.setProperty("--label-size",Math.max(16,Math.min(24,width*.023,height*.047))+"px");
+    style.setProperty("--primary-gap",Math.max(4,Math.min(16,height*.014))+"px");
+    style.setProperty("--metric-gap",Math.max(4,Math.min(20,height*.022))+"px");
     this._screen.dataset.size=size;this._screen.dataset.short=String(short);
   }
   _toggleDetails(){
@@ -636,6 +645,7 @@ class AmbientDisplayClock extends HTMLElement {
     const intensity=backgroundOpacity(lux,this._config);
     const opacity=String(Math.round(intensity*1000)/1000);
     if(this._sky.style.opacity!==opacity) this._sky.style.opacity=opacity;
+    if(this._screen.style.setProperty)this._screen.style.setProperty("--ambient-scrim",String(contrastProtection(Number(opacity))));
     this._updateControls();
     this._updateExtras(states);
   }
@@ -662,18 +672,19 @@ class AmbientDisplayClock extends HTMLElement {
     const air=[], sky=[];
     const model=c.aqi ? null : states[c.modelled_entity];
     const m=usable(model,2) && model.attributes && freshTime(model.attributes.observed_at,2) ? model : null;
-    let attribution="",aqi="",quality="",humidity="",windReading="",windLabel="";
+    let attribution="",aqi="",quality="",source="",humidity="",windReading="",windLabel="";
     const a=usable(native,6)?numeric(native.state):null;
     if(a!==null && a>=0){
       const scale=c.aqi_scale||"unknown",label=aqiLabel(a,scale,lang);
       air.push(label);aqi=rounded(a);
+      source=({us:tr("US AQI",lang),european:tr("European AQI",lang),universal:tr("Universal AQI",lang),openweather:"OpenWeather AQI"})[scale]||"AQI";
       quality=label.includes(" · ")?label.split(" · ").slice(1).join(" · "):AMBIENT_LABELS[lang][2];
     }
     if(m) {
       const v=numeric(m.state);
       if(v!==null && v>=0) {
         air.push(aqiLabel(v,"european",lang)+" ("+tr("modelled",lang)+")");
-        aqi=rounded(v);quality=aqiLabel(v,"european",lang).split(" · ")[1]+" · "+tr("modelled",lang);
+        aqi=rounded(v);source=tr("European AQI",lang);quality=aqiLabel(v,"european",lang).split(" · ")[1]+" · "+tr("modelled",lang);
         attribution=tr("Air quality",lang)+": Open-Meteo (CC BY 4.0) / CAMS ENSEMBLE";
       }
     }
@@ -709,18 +720,22 @@ class AmbientDisplayClock extends HTMLElement {
     }
     const moon=states[c.moon];
     const phase=usable(moon,36)&&Object.prototype.hasOwnProperty.call(MOON_PICTOGRAMS,moon.state)?moon.state:null;
-    this._moonPhase.hidden=!phase||c.show_astronomy===false;
+    this._moonPhase.hidden=c.show_astronomy===false;
+    this._moonUnknown.hidden=!!phase;
     if(phase!==this._lastMoonPhase){
       this._moonLight.setAttribute("d",phase?MOON_PICTOGRAMS[phase]:"");
       this._lastMoonPhase=phase;
     }
-    setText(this._moonLabel,phase?tr(phase,lang):"");
+    const moonMissing={en:"Moon · No data",hu:"Hold · Nincs adat",ru:"Луна · Нет данных",uk:"Місяць · Немає даних"};
+    setText(this._moonLabel,phase?tr(phase,lang):moonMissing[lang]);
     const me=states[c.moon_elevation], ma=states[c.moon_azimuth];
     const degree=s=>s && s.attributes && s.attributes.unit_of_measurement==="°";
     const e=usable(me,2)&&degree(me)?angle(me.state,-90,90):null;
     const az=usable(ma,2)&&degree(ma)?angle(ma.state,0,360):null;
     if(e!==null || az!==null) sky.push(tr("Moon",lang)+" "+[e!==null?rounded(e)+"° "+tr("elevation",lang):"",az!==null?rounded(az)+"° "+tr("azimuth",lang):""].filter(Boolean).join(", "));
-    this._metric("aqi",aqi,"AQI · "+quality);
+    this._metric("aqi",aqi,quality);
+    setText(this.shadowRoot.querySelector(".aqi-source"),source);
+    const category=this.shadowRoot.querySelector(".aqi-label");if(category.dataset)category.dataset.category=Object.keys(DISPLAY_TEXT.en).find(key=>["Good","Fair","Moderate","Poor","Unhealthy","Very poor"].includes(key)&&tr(key,lang)===quality)||"";
     this._metric("humidity",humidity,tr("Humidity",lang));
     this._metric("wind",windReading,windLabel);
     setText(this._environment,air.join(" · "));
@@ -729,7 +744,7 @@ class AmbientDisplayClock extends HTMLElement {
   }
   _applyProfile() {
     const c=this._config;
-    this._moonPhase.hidden=c.show_astronomy===false||!this._lastMoonPhase;
+    this._moonPhase.hidden=c.show_astronomy===false;
     this._sunPhase.hidden=c.show_astronomy===false||!this._lastSolar;
     this._weatherRow.hidden=c.show_weather===false||!this._weather.textContent;
     if(this._screen.style.setProperty){

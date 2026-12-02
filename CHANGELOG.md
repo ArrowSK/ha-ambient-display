@@ -1,4 +1,10 @@
 # Changelog
+## 0.9.3 (visual correction candidate)
+- Correct metric column collapse and spacing; increase expanded clock scale.
+- Adapt contrast protection to scene opacity instead of double-dimming, preserve 7:1 palette target.
+- Show AQI scale explicitly and indicate missing Moon data without inventing phase.
+- Produce real browser screenshots as CI evidence.
+
 ## 0.9.2 (RC UI refinement)
 - Integrated contrast-safe background, larger clock, structured glance values and separate details.
 - Visual solar horizon state and all eight lunar phase pictograms with localized labels on main view.

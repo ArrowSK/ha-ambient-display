@@ -114,7 +114,7 @@
     check(moon.hidden,"astronomy disabled hides moon");
     card.setConfig({...card._config,show_astronomy:true});
     controlState.states["sensor.moon"]={state:"unavailable"};card.hass=controlState;
-    check(moon.hidden&&!label.textContent,"unavailable phase hidden");
+    check(!moon.hidden&&label.textContent.includes("No data"),"unavailable phase explicitly labelled");
     card.setConfig({...card._config,font_family:"mono",font_color:"amber"});
     check(getComputedStyle(clock).color==="rgb(255, 224, 160)","selected palette applied");
     check(getComputedStyle(clock).fontFamily.includes("monospace"),"local font applied");

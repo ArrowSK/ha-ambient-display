@@ -129,7 +129,7 @@ test("four display languages, explicit override and English fallback",()=>{
   assert.match(elements.get(".weather").textContent,/sunny/);
 });
 
-test("eight distinct lunar pictograms without position data; missing or disabled phase hidden",()=>{
+test("eight distinct lunar pictograms without position data; missing phase explicit",()=>{
   const {card,elements}=mount();
   card.setConfig({time_zone:"UTC",moon:"sensor.moon",language:"en"});
   const data=hass("0","sunny");
@@ -148,9 +148,10 @@ test("eight distinct lunar pictograms without position data; missing or disabled
   assert.equal(elements.get(".moon-phase").hidden,true);
   card.setConfig({time_zone:"UTC",moon:"sensor.moon"});
   data.states["sensor.moon"]={state:"full_moon",last_updated:"2000-01-01T00:00:00Z"};card.hass=data;
-  assert.equal(elements.get(".moon-phase").hidden,true);
+  assert.equal(elements.get(".moon-phase").hidden,false);
+  assert.equal(elements.get(".moon-unknown").hidden,false);
   data.states["sensor.moon"]={state:"unavailable"};card.hass=data;
-  assert.equal(elements.get(".moon-label").textContent,"");
+  assert.equal(elements.get(".moon-label").textContent,"Moon · No data");
   card.disconnectedCallback();
 });
 
@@ -159,7 +160,7 @@ test("all approved foreground colours exceed 7:1 against maximum protected backg
   vm.runInContext(source,context);
   const colors=vm.runInContext("FONT_COLORS",context);
   const luminance=rgb=>rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
-  const worst=luminance([46,46,46]); // 82% black over pure white, rounded up
+  const worst=luminance([63,63,63]); // Maximum protected scene channel
   for(const hex of Object.values(colors)){
     const rgb=hex.slice(1).match(/../g).map(v=>parseInt(v,16));
     assert.ok((luminance(rgb)+.05)/(worst+.05)>=7,hex);
@@ -183,4 +184,12 @@ test("solar glyph state and explicit AQI category",()=>{
   card.setConfig({...card._config,show_astronomy:false});
   assert.equal(elements.get(".sun-phase").hidden,true);
   assert.equal(elements.get(".moon-phase").hidden,true);
+});
+
+test("adaptive scrim does not double-dim the scene and bounds bright backgrounds",()=>{
+ const context=vm.createContext({HTMLElement:class{},customElements:{get:()=>false,define(){}},window:{}});
+ vm.runInContext(source,context);
+ const protect=vm.runInContext("contrastProtection",context);
+ assert.equal(protect(.03),0);
+ for(let i=0;i<=1000;i++){const intensity=i/1000;assert.ok(255*intensity*(1-protect(intensity))<=63.00001);}
 });

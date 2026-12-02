@@ -26,6 +26,7 @@ window.runChecks=()=>{
  check(primary.bottom<=box.bottom+1&&primary.top>=box.top,"primary clipped vertically");
  check(fg.left>=box.left-1&&fg.right<=box.right+1,"foreground outside screen");
  check(!select(".moon-phase").hidden&&!select(".sun-phase").hidden,"celestial icons missing");
+ const glance=select(".glance").getBoundingClientRect();check(glance.width>=Math.min(520,fg.width)*.65,"metrics collapsed");
  const celestial=select(".celestial").getBoundingClientRect();check(celestial.bottom<=box.bottom+1,"celestial icons clipped");
  check(Math.abs(box.bottom-innerHeight)<=1,"unused viewport strip");
  select(".details-toggle").click();
@@ -38,8 +39,8 @@ window.runChecks=()=>{
  check(details.scrollTop+details.clientHeight>=details.scrollHeight-2,"details unreachable");details.scrollTop=0;
  select(".details-toggle").click();
  const color=rgb(getComputedStyle(clock).color);
- check(getComputedStyle(select(".scrim")).backgroundImage.includes("0.82"),"protected backdrop");
- const ratio=(lum(color)+.05)/(lum([46,46,46])+.05);check(ratio>=7,"contrast");
+ const scrim=Number(screen.style.getPropertyValue("--ambient-scrim"));check(255*(1-scrim)<=63.001,"protected backdrop");
+ const ratio=(lum(color)+.05)/(lum([63,63,63])+.05);check(ratio>=7,"contrast");
  minClock=Math.min(minClock,fs);minDetails=Math.min(minDetails,ds);minRatio=Math.min(minRatio,ratio);count++;
  }
  card.remove();return {size:innerWidth+"x"+innerHeight,cases:count,minClock,minDetails,minRatio};
