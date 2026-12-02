@@ -45,8 +45,8 @@ jobs:
 
       - name: Check responsive layout in real browser
         run: |
-          google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage --allow-file-access-from-files --dump-dom "file://$GITHUB_WORKSPACE/tests/frontend/responsive-smoke.html" > /tmp/ambient-responsive.html
-          grep 'RESPONSIVE_PASS' /tmp/ambient-responsive.html || (cat /tmp/ambient-responsive.html; exit 1)
+          google-chrome --headless --disable-gpu --no-sandbox --disable-dev-shm-usage --allow-file-access-from-files --virtual-time-budget=15000 --dump-dom "file://$GITHUB_WORKSPACE/tests/frontend/responsive-smoke.html" > /tmp/ambient-responsive.html
+          grep -F '<pre id="result">RESPONSIVE_PASS ' /tmp/ambient-responsive.html || (cat /tmp/ambient-responsive.html; exit 1)
 
   package:
     runs-on: ubuntu-latest
