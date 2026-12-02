@@ -7,3 +7,5 @@
 | Raspberry Pi 4 | Planned performance test; not yet measured |
 
 Requires storage-mode Lovelace resources and native Cast HTTPS reachability. Native Google idle mode cannot be permanently replaced through Cast. Actual Cast behavior varies by firmware.
+
+v0.2.0: environmental engine and modelled provider are development-only until live HA and hardware tests pass. No verified live-provider test yet. Native source units and scale depend on the selected integration.

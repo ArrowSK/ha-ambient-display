@@ -3,12 +3,19 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.helpers import selector
 
-from .const import CONF_DISPLAYS, CONF_ILLUMINANCE, CONF_WEATHER, DOMAIN
+from .const import (
+    CONF_AQI, CONF_AQI_SCALE, CONF_DISPLAYS, CONF_ILLUMINANCE,
+    CONF_MODELLED_AQI, CONF_MOON, CONF_MOON_AZIMUTH, CONF_MOON_ELEVATION,
+    CONF_PM10, CONF_PM25, CONF_SUN, CONF_WEATHER, DOMAIN,
+)
+from .environment import suggestions
 from .discovery import displays
 
 def form(hass, current=None):
     """Build selectors with optional shared environment sources."""
+    fresh = current is None
     current = current or {}
+    recommended = suggestions(hass.states.async_all()) if fresh and hass is not None else {}
     options = [
         {"value": uid, "label": label}
         for uid, (_, label) in sorted(displays(hass).items(), key=lambda pair: pair[1][1].lower())
@@ -22,9 +29,26 @@ def form(hass, current=None):
     for key, cfg in (
         (CONF_WEATHER, selector.EntitySelectorConfig(domain="weather")),
         (CONF_ILLUMINANCE, selector.EntitySelectorConfig(domain="sensor", device_class="illuminance")),
+        (CONF_AQI, selector.EntitySelectorConfig(domain="sensor")),
+        (CONF_PM25, selector.EntitySelectorConfig(domain="sensor")),
+        (CONF_PM10, selector.EntitySelectorConfig(domain="sensor")),
+        (CONF_SUN, selector.EntitySelectorConfig(domain="sun")),
+        (CONF_MOON, selector.EntitySelectorConfig(domain="sensor")),
+        (CONF_MOON_ELEVATION, selector.EntitySelectorConfig(domain="sensor")),
+        (CONF_MOON_AZIMUTH, selector.EntitySelectorConfig(domain="sensor")),
     ):
-        marker = vol.Optional(key, description={"suggested_value": current[key]}) if current.get(key) else vol.Optional(key)
+        suggested = current.get(key) or recommended.get(key)
+        marker = vol.Optional(key, description={"suggested_value": suggested}) if suggested else vol.Optional(key)
         schema[marker] = selector.EntitySelector(cfg)
+    schema[vol.Required(CONF_AQI_SCALE, default=current.get(CONF_AQI_SCALE, "unknown"))] = selector.SelectSelector(
+        selector.SelectSelectorConfig(options=[
+            {"value": "unknown", "label": "Unknown / source-specific (no category)"},
+            {"value": "us", "label": "US EPA AQI"},
+            {"value": "european", "label": "European AQI (Open-Meteo scale)"},
+            {"value": "universal", "label": "Universal AQI (source-specific)"},
+        ])
+    )
+    schema[vol.Required(CONF_MODELLED_AQI, default=current.get(CONF_MODELLED_AQI, False))] = selector.BooleanSelector()
     return vol.Schema(schema)
 
 def valid(hass, data):

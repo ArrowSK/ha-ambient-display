@@ -4,3 +4,5 @@ v0.1.0: UI config, named Cast device selection without IP, stable registry IDs, 
 v1.0: weather animations, solar/lunar visualization, AQI, optional providers, per-display profiles, user-selected widgets, schedules, safe recovery, accessible UI, HACS packaging and translations.
 
 Targets (not measurements): Pi 4 <=1 percentage point additional average CPU and <=20 MB incremental backend memory; compressed custom frontend <=150 KB; adaptive 15–30 FPS; 99% eligible idle availability; recovery <=30 seconds after supported media ends; no observed unwanted interruptions; 168-hour stability; >=90% backend test coverage; no extra processes, required paid APIs, manual IP/YAML, mandatory custom integrations or telemetry.
+
+v0.2.0: optional native environmental inputs and setup suggestions, explicit AQI scale, unit preservation, stale/missing suppression, native Sun and Moon data, optional shared Open-Meteo model provider with opt-in and attribution. No mandatory external service or key. Animation/celestial graphical rendering remains v0.3.0.
