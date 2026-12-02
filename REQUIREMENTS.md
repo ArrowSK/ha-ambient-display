@@ -12,3 +12,5 @@ v0.3.0: local procedural sky/landscape, native weather conditions, solar palette
 v0.4.0: explicit automatic opt-in, 20-second idle dwell, bounded retry, per-display pause, shared local-time launch window/presence/inhibitors, native app protection, no forced stops, unload cancellation, 72-hour physical qualification.
 
 v0.5.0: UI-only per-display presentation, stable dedicated view routing, room-specific illumination, clock styles, layouts, widget toggles, configurable darkness and up to four explicitly enabled state-aware corner controls. No arbitrary services or new auth endpoints; profile preview is live, not a sandbox.
+
+v0.6.0: up to six read-only widgets, three explicit warning binary sensors, opt-in temporary messages and admin-only targeted show/clear actions, bounded lifetimes and no wake, arbitrary service forwarding or new mandatory dependencies.

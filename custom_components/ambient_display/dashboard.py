@@ -21,8 +21,11 @@ def configuration(settings, timezone):
     for uid in settings.get(CONF_DISPLAYS, []):
         profile = settings.get(CONF_PROFILES, {}).get(uid)
         if profile is not None:
+            selected = display_card(card,profile)
+            if profile.get("enable_messages") is True and uid in settings.get("message_entities",{}):
+                selected["message_entity"] = settings["message_entities"][uid]
             views.append({"title": profile.get("title","Display"), "path": view_path(settings,uid),
-                          "type":"panel", "cards":[display_card(card,profile)]})
+                          "type":"panel", "cards":[selected]})
     return {"title":"Ambient Display","views":views}
 
 class AmbientDashboard(LovelaceConfig):

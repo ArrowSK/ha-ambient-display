@@ -11,11 +11,16 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpda
 from .air_quality import URL, parameters, parse, unique_id
 from .const import MODELLED_SOURCE
 from .environment import use_modelled
+from .messages import MessageSensor, enabled_profiles
 
 _LOGGER = logging.getLogger(__name__)
 
 async def async_setup_entry(hass, entry, async_add_entities):
     settings = entry.options or entry.data
+    profiles = enabled_profiles(settings)
+    if profiles:
+        async_add_entities([MessageSensor(entry,uid,profile,entry.runtime_data["messages"])
+                            for uid,profile in profiles.items()])
     if not use_modelled(settings):
         return
     session = async_get_clientsession(hass)

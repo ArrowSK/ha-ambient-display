@@ -1,4 +1,10 @@
 # Changelog
+## 0.6.0 (development, unreleased)
+- Per-display read-only sensor widgets and explicit binary warning sources.
+- Opt-in transient messages with bounded expiry and native admin-only show/clear actions.
+- Plain-text rendering and no receiver wake or media interruption.
+- Expanded widget, warning, service and browser regression coverage. Live HA and hardware qualification pending.
+
 ## 0.5.0 (development, unreleased)
 - Independent per-display UI profiles and stable Cast view paths; shared legacy view retained.
 - Room-specific illumination and optional weather, 12/24-hour clock, three styles, alignment, independent widget visibility and darkness curve parameters.
