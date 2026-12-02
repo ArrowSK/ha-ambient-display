@@ -84,3 +84,12 @@
 - [ ] Official HACS distribution validation and installation on a qualified distribution revision.
 - [ ] Initial real HA install and both reference display checks; independent beta feedback.
 - [ ] Publish prerelease only after initial qualification; no production installation without consent.
+
+## v0.9.0 release candidate
+- [x] Consolidated candidate including all previous development commits and public main history.
+- [x] Freeze feature scope; strengthen failure cleanup and conservative switch restoration.
+- [x] Add full isolated HA lifecycle test, official HACS/hassfest workflows, release checklist and candidate package gate.
+- [ ] Expanded CI and isolated HA lifecycle pass.
+- [ ] Official distribution checks pass without ignores.
+- [ ] Physical display validation, actual Pi benchmarks and independent security/language review.
+- [ ] Seven-day soak and no unresolved high/critical issues; release approval.

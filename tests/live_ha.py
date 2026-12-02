@@ -1,0 +1,68 @@
+"""Isolated real HA bootstrap, registry, config flow, reload and removal.
+
+Synthetic Cast registry entity only; no receiver call, no actual appliance,
+no external AQI. Run only inside disposable CI configuration.
+"""
+import asyncio
+import shutil
+import tempfile
+from pathlib import Path
+from homeassistant import bootstrap
+from homeassistant.core import HomeAssistant
+from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
+from homeassistant.helpers import entity_registry as er
+from homeassistant.components.lovelace.const import LOVELACE_DATA
+from homeassistant.data_entry_flow import FlowResultType
+
+async def main():
+    with tempfile.TemporaryDirectory(prefix="ambient-rc-") as directory:
+        root=Path(directory)
+        shutil.copytree(Path("/src/custom_components"),root/"custom_components")
+        hass=HomeAssistant(directory)
+        try:
+            config={"homeassistant":{"name":"CI fixture","latitude":0,"longitude":0,"elevation":0,"unit_system":"metric","time_zone":"UTC"},"frontend":{},"lovelace":{},"cast":{}}
+            assert await bootstrap.async_from_config_dict(config,hass) is hass
+            await hass.async_start()
+            registry=er.async_get(hass)
+            target=registry.async_get_or_create("media_player","cast","ci-display",suggested_object_id="ci_display")
+            hass.states.async_set(target.entity_id,"idle",{"device_class":"tv"})
+            # Configuration wizard uses actual HA flow manager and selectors.
+            flow=await hass.config_entries.flow.async_init("ambient_display",context={"source":SOURCE_USER})
+            assert flow["type"]==FlowResultType.FORM,flow
+            flow=await hass.config_entries.flow.async_configure(flow["flow_id"],{"displays":["ci-display"]})
+            assert flow["step_id"]=="profile",flow
+            result=await hass.config_entries.flow.async_configure(flow["flow_id"],{"enable_messages":True,"font_color":"amber","language":"uk"})
+            assert result["type"]==FlowResultType.CREATE_ENTRY,result
+            entry=result["result"]
+            await hass.async_block_till_done()
+            assert entry.state==ConfigEntryState.LOADED,entry.state
+            from custom_components.ambient_display.const import DASHBOARD_PATH, RESOURCE_URL
+            from custom_components.ambient_display.profiles import view_path
+            data=hass.data[LOVELACE_DATA]
+            cfg=await data.dashboards[DASHBOARD_PATH].async_load(False)
+            assert cfg["views"][1]["path"]==view_path(entry.data,"ci-display")
+            assert cfg["views"][1]["cards"][0]["font_color"]=="amber"
+            assert hass.services.has_service("ambient_display","show_message")
+            await hass.services.async_call("ambient_display","show_message",{"display":target.entity_id,"message":"CI test","duration":5},blocking=True)
+            sensor=cfg["views"][1]["cards"][0]["message_entity"]
+            assert hass.states.get(sensor).attributes["message"]=="CI test"
+            await hass.services.async_call("ambient_display","clear_message",{"display":target.entity_id},blocking=True)
+            assert hass.states.get(sensor).state=="idle"
+            original=entry.runtime_data["sessions"]
+            assert await hass.config_entries.async_reload(entry.entry_id)
+            await hass.async_block_till_done()
+            assert original.closed
+            assert entry.state==ConfigEntryState.LOADED
+            assert len([r for r in data.resources.async_items() if r["url"]==RESOURCE_URL])==1
+            result=await hass.config_entries.async_remove(entry.entry_id)
+            assert not result["require_restart"],result
+            assert DASHBOARD_PATH not in data.dashboards
+            assert not any(r["url"]==RESOURCE_URL for r in data.resources.async_items())
+            assert not hass.services.has_service("ambient_display","show_message")
+            assert registry.async_get(target.entity_id) is not None
+            print("LIVE_HA_PASS: config flow, setup, message, reload, removal, unrelated registry preserved",flush=True)
+        finally:
+            await hass.async_stop(force=True)
+
+if __name__=="__main__":
+    asyncio.run(main())

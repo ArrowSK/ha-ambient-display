@@ -1,4 +1,10 @@
 # Changelog
+## 0.9.0 (release candidate, unreleased)
+- Consolidate all prior development and public documentation history.
+- Preserve owned-resource cleanup on setup errors and avoid resuming automatic casting after unknown restored state.
+- Add isolated real HA lifecycle qualification, official distribution checks and release checklist.
+- No new features or runtime dependencies; physical and publication gates remain pending.
+
 ## 0.8.0 (beta candidate, unreleased)
 - Responsive readable typography, locally available font families, restricted accessible colour palette, protected text background and scrollable secondary details.
 - Eight local SVG lunar phase pictograms with compact localized labels; no position sensors required. Conventional northern-hemisphere symbols, not exact apparent orientation.

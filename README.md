@@ -4,11 +4,11 @@
 <h1 align="center">Ambient Display</h1>
 <p align="center"><strong>Weather-aware ambient screens for Home Assistant</strong></p>
 <p align="center">
-  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/15"><img alt="Beta candidate" src="https://img.shields.io/badge/development-v0.8.0%20beta%20candidate-orange"></a>
-  <a href="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Adevelop%2Fv0.8.0"><img alt="Development branch CI" src="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml/badge.svg?branch=develop%2Fv0.8.0"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/pull/17"><img alt="Beta candidate" src="https://img.shields.io/badge/development-v0.9.0%20release%20candidate-orange"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Adevelop%2Fv0.9.0"><img alt="Development branch CI" src="https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml/badge.svg?branch=develop%2Fv0.9.0"></a>
   <a href="https://github.com/ArrowSK/ha-ambient-display/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-3b82a0"></a>
   <a href="https://hacs.xyz/"><img alt="HACS custom repository planned" src="https://img.shields.io/badge/HACS-custom%20repo%20planned-41BDF5"></a>
-  <a href="https://github.com/ArrowSK/ha-ambient-display/issues/16"><img alt="Hardware validation pending" src="https://img.shields.io/badge/hardware-validation%20pending-lightgrey"></a>
+  <a href="https://github.com/ArrowSK/ha-ambient-display/issues/18"><img alt="Hardware validation pending" src="https://img.shields.io/badge/hardware-validation%20pending-lightgrey"></a>
 </p>
 <p align="center">
   <a href="#features">Features</a> · <a href="#installation">Installation</a> · <a href="#configuration">Configuration</a> · <a href="#compatibility">Compatibility</a> · <a href="#development">Development</a>
@@ -23,7 +23,10 @@
 
 A lightweight, Google Cast-powered ambient clock with optional weather and room-light-aware background darkness.
 
-**Status: v0.8.0 beta candidate. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
+**Status: v0.9.0 release candidate. Physical device compatibility and resource use are not yet verified.** Not a replacement for Google's firmware or Ambient Mode. Automatic recovery is experimental and disabled by default.
+
+## Release qualification
+See [release checklist](docs/RELEASE_CHECKLIST.md). All development history is consolidated into this candidate, with the public landing page history retained. No published release or catalog submission until required checks pass.
 
 ## Accessible typography
 Each display offers four local font stacks and six contrast-protected text colours. Normal text is designed for at least 7:1 contrast, using an 82% black scrim behind foreground content. Against a worst-case white scene, the approved palette measures 10.62–13.58:1. The clock and weather retain priority; secondary details scroll instead of shrinking. Warning/message colours remain independent. Tested at four browser viewport sizes; actual physical legibility, native receiver compatibility and full WCAG conformance are not yet established.
@@ -33,7 +36,7 @@ English · Magyar · Русский · Українська. The setup flow foll
 
 ## Installation
 
-The [v0.8.0 candidate archive and checksum](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46932874350/artifacts/15636585479) passed automated packaging and browser checks. GitHub Actions artifacts expire; this is not a permanent published release. Follow the controlled beta guide on an isolated HA instance.
+The v0.9.0 release candidate package is built by [GitHub Actions](https://github.com/ArrowSK/ha-ambient-display/actions/workflows/ci.yml?query=branch%3Adevelop%2Fv0.9.0) after software qualification. The prior v0.8.0 package remains available for rollback. GitHub Actions artifacts expire; this is not a permanent published release. Follow the controlled beta guide on an isolated HA instance.
 
 1. Back up Home Assistant. Use a test instance if possible. Target Core 2026.8 or newer; the first compatibility target is 2026.8.1.
 2. Install the integration from a qualified release (not the development branch) via HACS custom repositories, category Integration, or copy the `custom_components/ambient_display` directory into your config directory and restart. This is a development build until the checkpoint passes.

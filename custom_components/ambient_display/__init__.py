@@ -38,8 +38,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
         settings["message_entities"][uid] = registered.entity_id
     try:
+        manager = SessionManager(hass, entry, settings)
         dashboard = await register_dashboard(hass, settings)
-        entry.runtime_data = {"dashboard": dashboard, "sessions": SessionManager(hass, entry, settings), "messages": {}, "message_actions": False}
+        entry.runtime_data = {"dashboard": dashboard, "sessions": manager, "messages": {}, "message_actions": False}
     except Exception as err:
         raise ConfigEntryError(f"Unable to register Ambient Display preview: {err}") from err
     try:
@@ -49,11 +50,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             register_actions(hass,entry.runtime_data["messages"])
             entry.runtime_data["message_actions"] = True
     except Exception:
-        if entry.runtime_data["message_actions"]:
-            unregister_actions(hass)
-        await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-        await entry.runtime_data["sessions"].close()
-        await unregister_dashboard(hass, *entry.runtime_data["dashboard"])
+        # One cleanup failure must not prevent the remaining owned resources being released.
+        try:
+            await entry.runtime_data["sessions"].close()
+        finally:
+            try:
+                if entry.runtime_data["message_actions"]:
+                    unregister_actions(hass)
+                await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+            finally:
+                await unregister_dashboard(hass, *entry.runtime_data["dashboard"])
         raise
     entry.async_on_unload(entry.add_update_listener(_reload))
     return True
