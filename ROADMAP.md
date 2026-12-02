@@ -89,7 +89,10 @@
 - [x] Consolidated candidate including all previous development commits and public main history.
 - [x] Freeze feature scope; strengthen failure cleanup and conservative switch restoration.
 - [x] Add full isolated HA lifecycle test, official HACS/hassfest workflows, release checklist and candidate package gate.
-- [ ] Expanded CI and isolated HA lifecycle pass.
-- [ ] Official distribution checks pass without ignores.
+- [x] Expanded CI and isolated HA lifecycle passed on runtime/package revision `3348b70`.
+- [x] Official HACS (10 checks) and hassfest passed without ignores on `3348b70`.
+- [ ] Actual prior-version upgrade/rollback and options wizard on running HA; physical qualification remains open.
 - [ ] Physical display validation, actual Pi benchmarks and independent security/language review.
 - [ ] Seven-day soak and no unresolved high/critical issues; release approval.
+
+Runtime/package revision `3348b70` passed [all five CI jobs](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389872) and [both official distribution checks](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389895), 71 automated unit/adapter tests (17 Python, 22 JS, 32 HA API), 384 responsive browser cases and the isolated Core 2026.8.1 lifecycle. [Candidate archive + checksum](https://github.com/ArrowSK/ha-ambient-display/actions/runs/46935389872/artifacts/15635704029), expires 2 March 2027. Later test-only commit `b0b9e8f` also passed live HA, browser and distribution checks; its HA adapter job encountered a GHCR image download EOF before tests and was retried. The distributable code is unchanged by that test-only commit. Test harness emits a temporary-directory cleanup warning, not an integration runtime failure. Physical device compatibility, actual prior-version upgrade/rollback, options-flow qualification, independent audit and hardware benchmarks remain pending.
