@@ -1,5 +1,6 @@
 # Changelog
 ## 0.8.0 (beta candidate, unreleased)
+- Eight local SVG lunar phase pictograms with compact localized labels; no position sensors required. Conventional northern-hemisphere symbols, not exact apparent orientation.
 - English, Hungarian, Russian and Ukrainian setup, selectors, action descriptions and display text.
 - Per-display language preference, English fallback for unsupported interface languages.
 - Beta package, brand PNG, installation and troubleshooting guides, structured feedback.

@@ -383,6 +383,17 @@ function stateFingerprint(hass, ids) {
   }
   return JSON.stringify(values);
 }
+// Conventional northern-hemisphere phase symbols, not a measured lunar orientation.
+const MOON_PICTOGRAMS=Object.freeze({
+  new_moon:"",
+  waxing_crescent:"M12 2 A10 10 0 0 1 12 22 A5 10 0 0 0 12 2 Z",
+  first_quarter:"M12 2 A10 10 0 0 1 12 22 Z",
+  waxing_gibbous:"M12 2 A10 10 0 0 1 12 22 A5 10 0 0 1 12 2 Z",
+  full_moon:"M12 2 A10 10 0 1 1 12 22 A10 10 0 1 1 12 2 Z",
+  waning_gibbous:"M12 2 A10 10 0 0 0 12 22 A5 10 0 0 0 12 2 Z",
+  last_quarter:"M12 2 A10 10 0 0 0 12 22 Z",
+  waning_crescent:"M12 2 A10 10 0 0 0 12 22 A5 10 0 0 1 12 2 Z",
+});
 class AmbientDisplayClock extends HTMLElement {
   constructor() {
     super();
@@ -396,6 +407,9 @@ class AmbientDisplayClock extends HTMLElement {
       .clock{font-size:18vw;font-size:clamp(64px,18vw,220px);line-height:1;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.05em;text-shadow:0 2px 12px #000}
       .date,.weather{font-size:3vw;font-size:clamp(18px,3vw,34px);line-height:1.55;text-shadow:0 2px 8px #000}
       .environment,.astronomy,.attribution{font-size:clamp(12px,1.8vw,22px);line-height:1.55;max-width:90vw;margin:auto;text-shadow:0 2px 8px #000}
+      .moon-phase{display:inline-flex;align-items:center;gap:6px;max-width:90vw;font-size:clamp(11px,1.35vw,16px);line-height:1.35;color:#e3eaf3;text-shadow:0 2px 8px #000;vertical-align:middle}
+      .moon-phase svg{width:clamp(24px,3.2vw,38px);height:clamp(24px,3.2vw,38px);flex:none;filter:drop-shadow(0 1px 3px #000)}
+      .astronomy:empty{display:none}
       .attribution{font-size:clamp(10px,1.1vw,14px)}
       .foreground{max-width:90%;box-sizing:border-box}
       .screen[data-layout="left"]{justify-content:flex-start;text-align:left;padding-left:6%}
@@ -420,13 +434,17 @@ class AmbientDisplayClock extends HTMLElement {
       [hidden]{display:none!important}
       @media(max-height:500px){.clock{font-size:clamp(56px,16vw,180px)}.foreground{margin-top:42px}.controls{top:8px;left:8px}.control{width:44px;height:44px;padding:8px}}
       @media(prefers-reduced-motion:reduce){.sky{transition:none}}
-    </style><main class="screen"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="foreground"><div class="clock"></div><div class="date"></div><div class="weather"></div><div class="environment"></div><div class="astronomy"></div><div class="attribution"></div><div class="widgets"></div><div class="warning-line" role="status"></div><div class="message-line" role="status" aria-live="polite"></div></div><div class="controls" role="group" aria-label="Room controls"></div><div class="control-status" role="status" aria-live="polite"></div></main>`;
+    </style><main class="screen"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="foreground"><div class="clock"></div><div class="date"></div><div class="weather"></div><div class="environment"></div><div class="astronomy"></div><div class="moon-phase" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="#263449"/><path class="moon-light" fill="#f3edda"/><circle cx="12" cy="12" r="10" fill="none" stroke="#9eacbd" stroke-width=".8"/></svg><span class="moon-label"></span></div><div class="attribution"></div><div class="widgets"></div><div class="warning-line" role="status"></div><div class="message-line" role="status" aria-live="polite"></div></div><div class="controls" role="group" aria-label="Room controls"></div><div class="control-status" role="status" aria-live="polite"></div></main>`;
     this._clock=this.shadowRoot.querySelector(".clock");
     this._date=this.shadowRoot.querySelector(".date");
     this._weather=this.shadowRoot.querySelector(".weather");
     this._sky=this.shadowRoot.querySelector(".sky");
     this._environment=this.shadowRoot.querySelector(".environment");
     this._astronomy=this.shadowRoot.querySelector(".astronomy");
+    this._moonPhase=this.shadowRoot.querySelector(".moon-phase");
+    this._moonLight=this.shadowRoot.querySelector(".moon-light");
+    this._moonLabel=this.shadowRoot.querySelector(".moon-label");
+    this._lastMoonPhase=null;
     this._attribution=this.shadowRoot.querySelector(".attribution");
     this._widgets=this.shadowRoot.querySelector(".widgets");
     this._warnings=this.shadowRoot.querySelector(".warning-line");
@@ -563,8 +581,13 @@ class AmbientDisplayClock extends HTMLElement {
       if(e!==null) sky.push(tr("Sun",lang)+" "+rounded(e)+"° "+tr("elevation",lang)+(az!==null?", "+rounded(az)+"° "+tr("azimuth",lang):""));
     }
     const moon=states[c.moon];
-    const phases=["new_moon","waxing_crescent","first_quarter","waxing_gibbous","full_moon","waning_gibbous","last_quarter","waning_crescent"];
-    if(usable(moon,36) && phases.includes(moon.state)) sky.push(tr("Moon",lang)+": "+tr(moon.state,lang));
+    const phase=usable(moon,36)&&Object.prototype.hasOwnProperty.call(MOON_PICTOGRAMS,moon.state)?moon.state:null;
+    this._moonPhase.hidden=!phase||c.show_astronomy===false;
+    if(phase!==this._lastMoonPhase){
+      this._moonLight.setAttribute("d",phase?MOON_PICTOGRAMS[phase]:"");
+      this._lastMoonPhase=phase;
+    }
+    setText(this._moonLabel,phase?tr(phase,lang):"");
     const me=states[c.moon_elevation], ma=states[c.moon_azimuth];
     const degree=s=>s && s.attributes && s.attributes.unit_of_measurement==="°";
     const e=usable(me,2)&&degree(me)?angle(me.state,-90,90):null;
@@ -576,6 +599,7 @@ class AmbientDisplayClock extends HTMLElement {
   }
   _applyProfile() {
     const c=this._config;
+    this._moonPhase.hidden=c.show_astronomy===false||!this._lastMoonPhase;
     if(this._screen.dataset){
       this._screen.dataset.layout=["left","right"].includes(c.layout)?c.layout:"center";
       this._screen.dataset.clock=["bold","compact"].includes(c.clock_style)?c.clock_style:"classic";

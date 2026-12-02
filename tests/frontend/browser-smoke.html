@@ -93,6 +93,28 @@
       card.hass=controlState;
       check(root.querySelector(".weather").textContent.includes(expected),"language "+language);
     }
+    // Phase glyphs use local SVG paths, independently of position and background opacity.
+    delete controlState.states["sensor.moon_el"];
+    delete controlState.states["sensor.moon_az"];
+    const moon=root.querySelector(".moon-phase"),lit=root.querySelector(".moon-light"),label=root.querySelector(".moon-label");
+    const phases=["new_moon","waxing_crescent","first_quarter","waxing_gibbous","full_moon","waning_gibbous","last_quarter","waning_crescent"];
+    const glyphs=new Set();
+    for(const phase of phases){
+      controlState.states["sensor.moon"]={state:phase};card.hass=controlState;
+      check(!moon.hidden&&moon.getBoundingClientRect().width>0,"visible phase without position "+phase);
+      check(label.textContent===phase.replace(/_/g," "),"phase label "+phase);
+      glyphs.add(lit.getAttribute("d"));
+    }
+    check(glyphs.size===8,"distinct phase paths");
+    for(const [language,expected] of [["hu","Fogyó holdsarló"],["ru","Убывающий серп"],["uk","Спадний серп"]]){
+      card.setConfig({...card._config,language});
+      check(label.textContent===expected,"localized moon "+language);
+    }
+    card.setConfig({...card._config,show_astronomy:false});
+    check(moon.hidden,"astronomy disabled hides moon");
+    card.setConfig({...card._config,show_astronomy:true});
+    controlState.states["sensor.moon"]={state:"unavailable"};card.hass=controlState;
+    check(moon.hidden&&!label.textContent,"unavailable phase hidden");
     card.remove();
     check(card._pending.size===0,"pending controls cleaned up");
     check(card._renderer.timer===null&&!card._renderer.active,"disconnection cleanup");
